@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JHU Budget Officer Coach</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:#1a1a1a;background:#f6f8fb}
+h1{font-size:20px;color:#002d72}h2{font-size:17px;color:#002d72}
+nav button{padding:8px 12px;margin:2px;border:0;border-radius:6px;background:#dde5f2;cursor:pointer}
+nav button.on{background:#002d72;color:#fff}
+.card{background:#fff;border:1px solid #d5dce8;border-radius:8px;padding:12px;margin:10px 0}
+textarea{width:100%;height:190px;box-sizing:border-box;font-size:14px;padding:8px}
+input,select{padding:6px;margin:3px 0;width:100%;box-sizing:border-box}
+.b{background:#002d72;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;margin:4px 4px 4px 0}
+.big{font-size:34px;font-weight:bold}.g{color:#1a7f37}.o{color:#b8860b}.r{color:#c0392b}
+.bar{background:#e5e9f0;height:8px;border-radius:4px}.bar i{display:block;height:8px;border-radius:4px;background:#002d72}
+small{color:#555}.out,.m{background:#eef3fb;padding:8px;border-radius:6px;margin-top:6px;white-space:pre-line}
+.m{background:#fff8e6;border-left:4px solid #e0a800}
+.warn{background:#fee;border-left:4px solid #c0392b;padding:10px;border-radius:4px;margin:10px 0}
+
+/* Quiz Specific Styles */
+.quiz-option{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;font-size:15px;font-weight:500;transition:background 0.2s}
+.quiz-option:hover{background:#e2e8f0}
+.quiz-option.correct{background:#dcfce7;border-color:#16a34a;color:#166534;font-weight:bold}
+.quiz-option.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b;font-weight:bold}
+.quiz-feedback{margin-top:15px;padding:15px;border-radius:8px;font-size:14px;line-height:1.6}
+.feedback-correct{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.feedback-wrong{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+
+/* Lifecycle Specific Styles */
+.life-card{border-left: 4px solid #002d72;}
+.life-title{color:#002d72; font-weight:bold; font-size:16px; margin-bottom:8px;}
+.life-context{font-size:13px; color:#333; margin-bottom:10px;}
+.life-spoken{background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:6px; font-size:14px; font-style:italic; color:#166534; line-height:1.5;}
+</style></head><body>
+<h1>JHU Press Budget Officer Coach</h1>
+<nav id="nav"></nav><div id="v"></div>
+<script>
+const Q=[
+{t:'b',q:'Tell me about a time you found an error in numbers someone senior had approved.',m:'S: While reconciling [program/award] at MDH, a balance in an approved [report] did not tie.\nT: Confirm the error and correct it before it reached auditors or leadership.\nA: I verified against source records first, quantified the [$X] difference, documented the cause, and brought it to [supervisor] with a recommended correction. Then I added a tie-out step to our reconciliation process.\nR: It was corrected before [audit/report]. The new check caught [N] similar issues afterward.'},
+{t:'b',q:'Tell me about a time you improved a financial process or report.',m:'S: Reconciliation and tracking across our $150M+ portfolio of state and federal awards took heavy manual effort.\nT: Cut overhead and manual error while keeping compliance and audit readiness intact.\nA: I mapped and simplified the steps first, then built automated reconciliation and tracking workflows in Power Automate. I tested them against manual results, kept the approvals and audit trail, and trained my team.\nR: Administrative overhead fell by over 70%, from [baseline hours] to [new hours] per [cycle]. Next I would [improvement].'},
+{t:'b',q:'Describe a disagreement with a stakeholder over a budget. How was it resolved?',m:'S: At Georgetown, a PI wanted [cost] in a proposal budget that the sponsor rules did not allow.\nT: Keep the budget compliant without damaging the relationship.\nA: I listened to the research need, showed the sponsor guideline and the audit risk, and offered [allowable alternative]. I followed up in writing.\nR: The budget went out compliant, the PI [agreed/understood], and charges stayed accurate after award.'},
+{t:'b',q:'Tell me about a time you worked under a tight deadline with high stakes.',m:'S: Auditors requested support for state and federal expenditures by [date] during a single audit.\nT: Deliver complete, accurate documentation on time.\nA: I planned backward from the deadline, prioritized by dollar size and risk, pre-reviewed and tied out each package, tracked status on a checklist, and divided work across my team.\nR: We delivered [on time] with [number] findings, and I changed [process] afterward.'},
+{t:'b',q:'Tell me about a time you explained complex financial results to a non-finance leader.',m:'S: MDH program leadership needed to understand why [award/program] was running [over/under] plan.\nT: Make the issue clear enough to decide quickly.\nA: I led with the answer: the size of the variance, the driver, whether it was timing or permanent, and my recommendation. I used a one-page bridge instead of the full spreadsheet.\nR: Leadership decided to [action] within [timeframe], and the forecast was updated.'},
+{t:'b',q:'Describe a time you had to adjust a budget or forecast because funding or conditions changed.',m:'S: [Award] changed through a [modification/slower spending/funding change] mid-year.\nT: Keep the budget accurate, funded and compliant.\nA: I recalculated burn rate, identified the driver, built a revised projection, and worked with program units and DBM on a rebudget recommendation.\nR: Leadership approved [decision]; we avoided [lapse/overspend of $X].'},
+{t:'b',q:'Tell me about a time you led or developed a team member.',m:'S: I supervise a team of [N] finance and grant specialists with varied workloads.\nT: Raise consistency and capability.\nA: I set performance goals, prioritized workload, mentored [person] on [skill], created a [checklist/training], and conducted annual evaluations.\nR: [Measurable result: fewer errors, faster closeouts, a promotion].'},
+{t:'b',q:'Tell me about a time you handled an audit or a compliance finding.',m:'S: Auditors reviewed state and federal expenditures in [year].\nT: Prepare documentation and defend the numbers clearly.\nA: I led audit readiness, organized support by [method], explained transactions to the auditors, and closed gaps they raised.\nR: [Outcome: findings or none]. Afterward I [process change].'},
+{t:'k',q:'Walk me through how you would build an operating budget from scratch.',k:['prior','actual','driver','assum','scenario','review','owner','reconcil','monitor','variance','calendar','base'],m:'I would clarify purpose and calendar, gather prior-year actuals and trends, identify the drivers (volume, price, headcount), build a base case and scenarios, review with budget owners and document assumptions, reconcile totals, then monitor monthly with variance reviews. At MDH I did this across a $150M+ portfolio; at LIRS I built multi-year budgets.'},
+{t:'k',q:'How do you explain a budget variance to a non-finance leader?',k:['driver','timing','permanent','materiality','threshold','action','recommend','bridge','forecast','simple'],m:'Lead with the answer: how big, what drove it, whether it is timing or permanent, and what I recommend. I apply a materiality threshold, use a simple bridge, and end with one action or a re-forecast.'},
+{t:'k',q:'What is the difference between modified cash and GAAP reporting, and why does it matter?',k:['accrual','cash','reconcil','gaap','revenue','expense','timing','deferred','financial statement','bridge'],m:'My understanding is that internal budget reporting can treat some items on a cash-like basis while financial statements follow GAAP accruals, so the two must be reconciled. I have done GAAP reconciliations at MDH, and I would learn JHU\'s specific conventions quickly and ask how the Press applies them.'},
+{t:'k',q:'How would you review a capital plan for reasonableness?',k:['historical','timing','slip','actual','pattern','capacity','maintenance','strategic','risk','operating cost','financing','facilities'],m:'I would compare planned spending timing with historical actual patterns, since projects usually slip right, separate maintenance from strategic projects, test cost and timing assumptions, check financing and operating-cost impact, and confirm financial capacity matches programmatic need, partnering with facilities. I have not run a capital plan, but closeouts and timing variances on multi-year awards are my closest experience.'},
+{t:'k',q:'How would you budget for a publisher with books, journals and subscriptions?',k:['backlist','frontlist','returns','renewal','deferred','subscription','driver','scenario','royalt','fulfillment','rights','range'],m:'I would forecast each revenue line on its own drivers: frontlist and backlist books with a returns reserve, journal and MUSE subscriptions on renewal rates and deferred revenue, fee-based fulfillment on client volume, and rights and AI licensing as ranges because they are lumpy. Then build a base and downside case, and ask which line is hardest to forecast.'},
+{t:'k',q:'Why move from grants management into budget and financial planning?',k:['planning','analysis','strategy','forecast','mission','leadership','variance','budget development','portfolio','mentor'],m:'My grants work is already budget development, variance analysis, spend forecasting and leadership reporting. I want to apply it to planning and strategy at a mission-driven institution, especially with the BioOne integration and a leadership transition, where careful planning matters.'}
+];
+const VERBS=['built','led','created','analyzed','negotiated','designed','implemented','reconciled','developed','presented','recommended','identified','automated','trained','verified','reviewed','proposed','redesigned','documented','coordinated'];
+const has=(l,a)=>a.filter(k=>l.includes(k)).length;
+function gS(t){const l=t.toLowerCase(),w=t.trim().split(/\s+/).filter(Boolean).length,f=[];
+ const S=Math.min(15,has(l,['when ','at ','during','situation','context','was responsible','last year','portfolio','our team','while '])*5);
+ const T=Math.min(15,has(l,['goal','needed to','had to','objective','my role','tasked','charged with','responsible for','priority'])*5);
+ const i=(l.match(/\bi\b/g)||[]).length,we=(l.match(/\bwe\b/g)||[]).length;
+ const A=Math.min(25,has(l,VERBS)*4+(i>=4?5:0));
+ const R=Math.min(25,has(l,['result','reduced','increased','saved','improved','outcome','resulted','cut ','avoided','passed','no findings','zero','decreased','learned'])*5);
+ const n=(t.match(/\d[\d,.]*/g)||[]).length,N=Math.min(10,n*3),L=(w>=120&&w<=300)?10:(w>=80&&w<=380)?6:2;
+ if(S<10)f.push('Situation: set the scene in 1-2 sentences (where, when, stakes).');
+ if(T<10)f.push('Task: state YOUR responsibility or goal.');
+ if(A<18)f.push('Action: more "I" statements with strong verbs; describe your steps in order.');
+ if(we>i)f.push('Too many "we": shift to "I".');
+ if(R<15)f.push('Result: end with the outcome and what changed afterward.');
+ if(N<7)f.push('Quantify: add dollars, percentages, counts or timeframes.');
+ if(w<80)f.push('Too short ('+w+' words). Aim for 120-300.');
+ if(w>380)f.push('Too long ('+w+' words). Tighten to 60-90 seconds spoken.');
+ return{score:S+T+A+R+N+L,parts:[['Situation',S,15],['Task',T,15],['Action',A,25],['Result',R,25],['Numbers',N,10],['Length',L,10]],f}}
+function gK(t,q){const l=t.toLowerCase(),w=t.trim().split(/\s+/).filter(Boolean).length,f=[];
+ const miss=q.k.filter(k=>!l.includes(k)),cov=Math.min(1,(q.k.length-miss.length)/Math.ceil(q.k.length*.6)),L=w>=60?15:w>=35?8:2;
+ if(miss.length)f.push('Consider covering: '+miss.slice(0,5).join(', ')+'.');
+ if(w<60)f.push('Add depth (60-120 words): point first, then structure, then an example.');
+ if(!/\d/.test(t))f.push('Add one real number or example from your experience.');
+ return{score:Math.round(cov*85+L),parts:[['Concept coverage',Math.round(cov*85),85],['Depth',L,15]],f}}
+
+const LIFE=[
+{
+  stage: "1. Planning & Guidelines",
+  desc: "Central budget office sets the calendar, assumptions (enrollment, tuition, salary pool, benefits rate, inflation) and templates. Leadership issues planning guidelines.",
+  spoken: "\"At MDH, I do this every year for our $150M portfolio. I work with program units and the Department of Budget and Management to set the award planning calendar. I help establish the assumptions for what we can actually spend, and I use those to build the templates my team uses to collect the data.\""
+},
+{
+  stage: "2. Development & Submission",
+  desc: "Divisions build revenue and expense requests (salary, fringe, supplies, services, capital) with assumptions and a Five-Year Plan view.",
+  spoken: "\"This is where my Georgetown experience comes in. I built budgets for Principal Investigators to review, advising them on what the sponsor would actually allow. I also did this at LIRS, where I built multi-year budgets and negotiated indirect cost rates. I know how to work with program owners to build a budget that is both compliant and realistic.\""
+},
+{
+  stage: "3. Review & Negotiation",
+  desc: "Budget officers compare submissions to prior actuals and trends, then brief the Provost, EVP Finance and deans. One-time vs. recurring items and trade-offs are resolved.",
+  spoken: "\"I do this at MDH when I review subrecipient budgets. I look at the line items, the indirect costs, and the justifications to make sure they are complete and allowable. When there is a discrepancy, I don't just flag it—I advise leadership on what the financial impact is, so they can make a decision.\""
+},
+{
+  stage: "4. Approval",
+  desc: "Operating and Capital Budget and Five-Year Plan go to the Trustee Finance Committee, then the Board. The approved budget is loaded to the ledger (JD names SAP) as the control baseline.",
+  spoken: "\"I haven't presented directly to a Board of Trustees, but I have served as the liaison between program units, MDH leadership, and DBM. I know how to prepare the documentation and the briefings that leadership needs to present. And when the budget is approved, I know exactly how it gets loaded into the system—I use FMIS and R*STARS every day to execute it.\""
+},
+{
+  stage: "5. Maintenance & Monitoring",
+  desc: "Monthly and quarterly actual vs. budget, variance analysis (timing vs. permanent), year-end forecasts, quarterly trustee reports with the Controller. Modified cash is reconciled to GAAP.",
+  spoken: "\"This is the core of my daily work. I monitor monthly expenditures against the funder-approved budget lines. When I see a variance, I figure out if it's timing or permanent. I reconcile everything in FMIS. And I have done the GAAP close work at Georgetown and FINCA, so I understand how to bridge the internal cash reporting to the official financial statements.\""
+},
+{
+  stage: "6. Changes to Funding",
+  desc: "Federal cuts, enrollment shifts, gifts, reallocations. Tools: budget transfers, supplemental requests, reserve draws, hiring or spend holds, re-forecast. Document source, amount, recurring vs. one-time, approver.",
+  spoken: "\"I handle this constantly because federal grant funding shifts. If an award changes mid-year, I recalculate the burn rate, identify the driver, and build a revised projection. Then I work with program units and DBM on a rebudget recommendation. My goal is always to keep the budget accurate and avoid any lapse or overspend.\""
+},
+{
+  stage: "7. Year-End Close",
+  desc: "Accruals and cutoff, clear suspense and cost transfers, reconcile to the ledger, decide carryforward or lapse, true up capital timing. Feeds audited statements and next year's baseline.",
+  spoken: "\"I handle closeouts and single-audit support. I run the single-audit defense reviews, prepare the documentation, and explain the transactions to the auditors. Because I built automated reconciliation workflows in Power Automate, our closeout process is faster and cleaner—it actually helped us maintain a zero major audit findings record.\""
+}
+];
+
+// Dynamic Math Engine for Formulas
+const MathEngine = {
+  fmt: (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n),
+  
+  generate: function() {
+    const types = [
+      () => {
+        const budget = Math.floor(Math.random() * 50 + 10) * 10000;
+        const actual = budget + (Math.floor(Math.random() * 20) - 10) * 5000;
+        const diff = actual - budget;
+        const pct = (diff / budget) * 100;
+        return {
+          question: `Your department's approved budget is ${this.fmt(budget)}. At year-end, actual expenditures total ${this.fmt(actual)}. What is the variance percentage?`,
+          correct: `${pct.toFixed(1)}%`,
+          distractors: [`${(Math.abs(pct)).toFixed(1)}%`, `${(diff/budget*100).toFixed(1)}%`, `${(diff/actual*100).toFixed(1)}%`],
+          explanation: `Variance = Actual - Budget = ${this.fmt(actual)} - ${this.fmt(budget)} = ${this.fmt(diff)}. Percentage = Variance / Budget = ${this.fmt(diff)} / ${this.fmt(budget)} = ${pct.toFixed(1)}%.`
+        };
+      },
+      () => {
+        const award = Math.floor(Math.random() * 50 + 10) * 100000;
+        const elapsed = Math.floor(Math.random() * 6) + 3;
+        const spent = Math.floor((award / 12) * elapsed * (0.8 + Math.random() * 0.4));
+        const burn = spent / elapsed;
+        const projected = burn * 12;
+        return {
+          question: `A grant has a total award of ${this.fmt(award)}. After ${elapsed} months, ${this.fmt(spent)} has been spent. Based on the current monthly burn rate, what is the projected total spend at the end of 12 months?`,
+          correct: `${this.fmt(projected)}`,
+          distractors: [`${this.fmt(spent * 12)}`, `${this.fmt(award)}`, `${this.fmt(burn * (12 - elapsed))}`],
+          explanation: `Monthly burn rate = ${this.fmt(spent)} / ${elapsed} months = ${this.fmt(burn)}/month. Projected total = ${this.fmt(burn)} x 12 months = ${this.fmt(projected)}.`
+        };
+      },
+      () => {
+        const ytd = Math.floor(Math.random() * 40 + 20) * 10000;
+        const months = Math.floor(Math.random() * 5) + 6;
+        const oneTime = Math.floor(Math.random() * 5) * 10000;
+        const budget = ytd + (ytd / months) * (12 - months) + oneTime + (Math.floor(Math.random() * 10) - 5) * 5000;
+        const forecast = ytd + (ytd / months) * (12 - months) + oneTime;
+        const varAmt = budget - forecast;
+        return {
+          question: `A program has spent ${this.fmt(ytd)} year-to-date through month ${months}. There is ${this.fmt(oneTime)} in one-time equipment purchases still to come. Assuming a steady run-rate for the rest of the year, will the program be over or under its ${this.fmt(budget)} budget, and by how much?`,
+          correct: `${varAmt >= 0 ? 'Under' : 'Over'} by ${this.fmt(Math.abs(varAmt))}`,
+          distractors: [`${varAmt >= 0 ? 'Over' : 'Under'} by ${this.fmt(Math.abs(varAmt))}`, `Under by ${this.fmt(Math.abs(varAmt) + 5000)}`, `Over by ${this.fmt(Math.abs(varAmt) - 5000)}`],
+          explanation: `Run-rate = ${this.fmt(ytd)} / ${months} = ${this.fmt(ytd/months)}/month. Remaining months = ${12 - months}. Remaining spend = ${this.fmt((ytd/months)*(12-months))}. Year-end forecast = ${this.fmt(ytd)} + ${this.fmt((ytd/months)*(12-months))} + ${this.fmt(oneTime)} = ${this.fmt(forecast)}. Variance = ${this.fmt(budget)} - ${this.fmt(forecast)} = ${this.fmt(varAmt)}.`
+        };
+      },
+      () => {
+        const totalDirect = Math.floor(Math.random() * 50 + 20) * 10000;
+        const equipment = Math.floor(Math.random() * 15 + 5) * 10000;
+        const subaward = Math.floor(Math.random() * 10 + 2) * 10000;
+        const mtdcBase = totalDirect - equipment - Math.max(0, subaward - 50000);
+        const rate = 0.15;
+        const indirect = mtdcBase * rate;
+        return {
+          question: `A grant has ${this.fmt(totalDirect)} in direct costs, which includes ${this.fmt(equipment)} in equipment and a ${this.fmt(subaward)} subaward. Using a 15% MTDC indirect rate (excluding equipment and subaward amounts over $50,000), what is the allowable indirect cost?`,
+          correct: `${this.fmt(indirect)}`,
+          distractors: [`${this.fmt(totalDirect * rate)}`, `${this.fmt((totalDirect - equipment) * rate)}`, `${this.fmt((mtdcBase - 50000) * rate)}`],
+          explanation: `MTDC Base = Total Direct (${this.fmt(totalDirect)}) - Equipment (${this.fmt(equipment)}) - Subaward Excess (${this.fmt(Math.max(0, subaward - 50000))}) = ${this.fmt(mtdcBase)}. Indirect = ${this.fmt(mtdcBase)} x 15% = ${this.fmt(indirect)}.`
+        };
+      },
+      () => {
+        const salary = Math.floor(Math.random() * 50 + 50) * 1000;
+        const effort = Math.floor(Math.random() * 5 + 1) * 10;
+        const fringe = 0.30;
+        const charged = salary * (effort / 100);
+        const total = charged + (charged * fringe);
+        return {
+          question: `An employee has an annual salary of ${this.fmt(salary)}. They are charging ${effort}% of their effort to a federal grant. If the fringe benefit rate is 30%, what is the total cost charged to the grant (Salary + Fringe)?`,
+          correct: `${this.fmt(total)}`,
+          distractors: [`${this.fmt(charged)}`, `${this.fmt(salary * (effort/100) * fringe)}`, `${this.fmt(salary)}`],
+          explanation: `Salary charged = ${this.fmt(salary)} x ${effort}% = ${this.fmt(charged)}. Fringe = ${this.fmt(charged)} x 30% = ${this.fmt(charged * fringe)}. Total = ${this.fmt(charged)} + ${this.fmt(charged * fringe)} = ${this.fmt(total)}.`
+        };
+      },
+      () => {
+        const base = Math.floor(Math.random() * 10 + 5) * 100000;
+        const growth = Math.floor(Math.random() * 5 + 2);
+        const year5 = base * Math.pow(1 + (growth/100), 5);
+        return {
+          question: `A division has a base operating budget of ${this.fmt(base)}. If the budget grows at a steady ${growth}% per year, what will the budget be in Year 5?`,
+          correct: `${this.fmt(year5)}`,
+          distractors: [`${this.fmt(base * (1 + (growth*5)/100))}`, `${this.fmt(base * Math.pow(1 + (growth/100), 4))}`, `${this.fmt(base + (base * growth/100))}`],
+          explanation: `Formula: Base x (1 + growth)^n. ${this.fmt(base)} x (1 + ${growth/100})^5 = ${this.fmt(year5)}.`
+        };
+      },
+      () => {
+        const original = Math.floor(Math.random() * 20 + 10) * 10000;
+        const inAmt = Math.floor(Math.random() * 5 + 1) * 10000;
+        const outAmt = Math.floor(Math.random() * 5 + 1) * 10000;
+        const revised = original + inAmt - outAmt;
+        return {
+          question: `A program's original budget is ${this.fmt(original)}. It receives a transfer of ${this.fmt(inAmt)} from another program and transfers out ${this.fmt(outAmt)}. What is the new revised budget?`,
+          correct: `${this.fmt(revised)}`,
+          distractors: [`${this.fmt(original + inAmt + outAmt)}`, `${this.fmt(original - inAmt + outAmt)}`, `${this.fmt(original + inAmt)}`],
+          explanation: `Revised = Original + Transfers In - Transfers Out. ${this.fmt(original)} + ${this.fmt(inAmt)} - ${this.fmt(outAmt)} = ${this.fmt(revised)}.`
+        };
+      },
+      () => {
+        const planned = Math.floor(Math.random() * 10 + 5) * 100000;
+        const histPct = Math.floor(Math.random() * 30 + 40);
+        const expected = planned * (histPct / 100);
+        const slip = planned - expected;
+        return {
+          question: `A capital project has a planned spend of ${this.fmt(planned)} for this fiscal year. Historically, only ${histPct}% of planned capital spend is actually incurred in the first year. What is the expected actual spend this year, and how much will slip to future years?`,
+          correct: `Spend: ${this.fmt(expected)}, Slip: ${this.fmt(slip)}`,
+          distractors: [`Spend: ${this.fmt(planned)}, Slip: ${this.fmt(0)}`, `Spend: ${this.fmt(planned * (histPct/100))}, Slip: ${this.fmt(planned * (1-(histPct/100)) + 5000)}`, `Spend: ${this.fmt(planned * 0.5)}, Slip: ${this.fmt(planned * 0.5)}`],
+          explanation: `Expected Spend = Planned x Historical %. ${this.fmt(planned)} x ${histPct}% = ${this.fmt(expected)}. Slip = Planned - Expected = ${this.fmt(planned)} - ${this.fmt(expected)} = ${this.fmt(slip)}.`
+        };
+      }
+    ];
+    
+    const scenarioFn = types[Math.floor(Math.random() * types.length)];
+    const scenario = scenarioFn.call(this);
+    
+    const allOpts = [scenario.correct, ...scenario.distractors];
+    const uniqueOpts = [...new Set(allOpts)];
+    while(uniqueOpts.length < 4) {
+        uniqueOpts.push(`$${Math.floor(Math.random() * 100) * 1000}`);
+    }
+    const shuffled = uniqueOpts.sort(() => Math.random() - 0.5);
+    
+    return {
+      q: scenario.question,
+      opts: shuffled,
+      ans: scenario.correct,
+      exp: scenario.explanation
+    };
+  }
+};
+
+let PITCH='I am a finance and grants professional with 14+ years across nonprofit, university and public sectors. At the Maryland Department of Health I manage a $150M+ portfolio of state and federal awards: budget development, reconciliation, reporting and audit defense, and I supervise and mentor a team. I also built Power Automate reconciliation workflows that cut administrative overhead by over 70%.\n\nBefore that, as Business Manager at Georgetown, I managed a $50M sponsored research portfolio and departmental operating budgets and advised faculty and leadership. Earlier, at LIRS and FINCA, I built multi-year budgets and negotiated indirect cost rate agreements for federal awards.\n\nI am drawn to Hopkins Press because careful planning matters most now, with the BioOne integration and a leadership transition.\n\nNOTES: Say 14+ years. Say you completed PMI\'s introductory PMP course; never imply you hold the PMP. Replace every [bracket] with a true fact; say "I have not used SAP, and I would ramp up quickly."';
+const M=[
+`S: While reconciling awards, obligations and expenditures in FMIS, a balance in [report/approved item] did not tie.
+T: Confirm the error and correct it before it reached leadership or auditors.
+A: I traced it to source records, quantified the $[X] difference, identified the cause, and took it to [supervisor] with a recommended correction. Then I added a check to my reconciliation routine.
+R: It was corrected before [report/audit]. Our portfolio has had zero major audit findings.`,
+`S: Grants financial processes had gaps and manual steps that slowed reporting.
+T: Improve the workflow and upgrade reporting tools.
+A: I worked with business and technical teams and built [Google Apps Script dashboards / Power Query / Excel tool] to [track X]. I tested it against manual results and trained staff.
+R: [Hours saved per cycle, errors reduced]. Next I would [improvement]. (Mention Power Automate or the 70% figure ONLY if true and on your application.)`,
+`S: A subrecipient submitted [cost] that was not allowable under 2 CFR Part 200.
+T: Protect compliance while keeping the relationship.
+A: I reviewed their documentation, explained the allowability rule, offered options such as [allowable alternative] and technical assistance, and documented the decision.
+R: The cost was [corrected/removed], the agency [understood/adjusted], and we avoided a questioned cost.`,
+`S: Single Audit follow-up required reviewing findings and tracking corrective action plans by [date].
+T: Deliver accurate, complete documentation on time.
+A: I planned backward from the deadline, prioritized by dollar size and risk, tied out schedules, tracked status on a checklist, and assigned work to my five Grants Specialists.
+R: We delivered [on time], with [outcome]. I changed [process] afterward.`,
+`S: Program leadership needed to understand why [subrecipient/award] spending differed from forecast.
+T: Explain the variance and the funding risk clearly enough to decide.
+A: I led with the answer: size, driver, timing vs. permanent, and my recommendation. I used a one-page comparison of actuals to forecast instead of the full spreadsheet.
+R: Leadership decided to [action] by [date]; we avoided [lapse/lost drawdown of $X].`,
+`S: Actual drawdowns for [subrecipient/program] came in [below/above] my forecast.
+T: Update the forecast and protect the funds.
+A: I compared actuals to the forecast built from spending history and project milestones, found the driver, revised the projection, and advised leadership on the funding risk, recommending [action].
+R: [Decision made; $X preserved or reallocated].`,
+`S: I supervise five Grants Specialists with varied portfolios.
+T: Raise consistency, accuracy and independence.
+A: I assign work by priority, train staff, and developed guidance materials so daily operations run smoothly. I coached [person] on [skill].
+R: [Measurable result: faster closeouts, fewer errors, a staff member's growth].`,
+`S: As Grants Manager I lead risk assessments for 23 subrecipient agencies on a $150M federal portfolio, with Single Audit follow-up.
+T: Keep the portfolio compliant and audit-ready.
+A: I review documentation, conduct desk reviews and site visits, evaluate allowability, flag questioned costs, and track corrective action plans.
+R: The portfolio has had zero major audit findings.`,
+`I clarify purpose and calendar, gather prior-year actuals and trends, identify drivers, build a base case and scenarios, review with budget owners, document assumptions, reconcile totals, and monitor monthly. In grants I do budget formulation, spending plans and execution tracking on a $150M portfolio. At LIRS I helped prepare the annual budget and built budget modules, and at Rainbow Foods I ran budgeting and cash flow forecasting.`,
+`Lead with the answer: size, driver, timing or permanent, and my recommendation. I use a materiality threshold, compare actuals to forecast, and end with one action. I do this when I explain material variances to program leadership.`,
+`My understanding is that internal reporting can treat some items on a cash-like basis while financial statements follow GAAP accruals, so someone reconciles the two. I have done GAAP close work (accruals, journal entries, reconciliations) at Georgetown and FINCA, and I am a CPA candidate. I would learn JHU's conventions quickly and ask how the Press applies them.`,
+`I would compare planned spending timing with historical actual patterns, since projects usually slip, separate maintenance from strategic projects, test cost and timing assumptions, and check financing and operating-cost impact. My closest experience: at Georgetown I tracked commitments for division capital spending and procurements, and in grants I track execution against plan. I have not built a capital plan, and I would learn it fast.`,
+`I would forecast each line on its own
