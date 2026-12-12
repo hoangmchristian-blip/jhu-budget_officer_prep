@@ -1,307 +1,1397 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JHU Press Budget Officer (Req. 123045) — Complete Interview Prep Studio</title>
+  <style>
+    :root {
+      --jhu-navy: #002D72;
+      --jhu-dark: #001B44;
+      --jhu-blue: #68ACE5;
+      --jhu-gold: #B8860B;
+      --jhu-cream: #FAF9F6;
+      --jhu-warm: #F7EFE0;
+      --ink: #1E293B;
+      --muted: #5A6577;
+      --border: #DCE2EA;
+      --ok: #1E6B3A;
+      --ok-bg: #ECFDF3;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --err: #991B1B;
+      --err-bg: #FEF2F2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 18px 86px;
+      background: var(--jhu-cream);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    h1 { color: var(--jhu-navy); margin: 0 0 3px; font-size: 24px; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 13px; }
+    .utility-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .header-stats { background: var(--jhu-navy); color: #fff; padding: 11px 16px; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+    .header-stats-left { display: flex; flex-wrap: wrap; gap: 16px; }
+    .header-stats span { font-weight: bold; color: var(--jhu-warm); }
+    .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--jhu-navy); margin-bottom: 18px; flex-wrap: wrap; }
+    .tab { padding: 8px 12px; cursor: pointer; background: #fff; border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0; font-weight: 600; font-size: 12.5px; color: var(--ink); user-select: none; }
+    .tab.active { background: var(--jhu-navy); color: #fff; border-color: var(--jhu-navy); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { background: #fff; border: 1px solid var(--border); padding: 18px; border-radius: 8px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+    .card h2, .card h3 { margin-top: 0; color: var(--jhu-navy); }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 820px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .kpi-box { background: var(--jhu-cream); border: 1px solid var(--border); border-left: 4px solid var(--jhu-navy); border-radius: 6px; padding: 12px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: bold; }
+    .kpi-val { font-size: 17px; font-weight: bold; color: var(--jhu-navy); margin-top: 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .best-for { font-size: 12px; color: var(--jhu-gold); font-weight: bold; margin-bottom: 8px; }
+    .starbox { font-size: 13px; color: #334155; margin-bottom: 10px; line-height: 1.55; }
+    .starbox strong { color: var(--jhu-navy); }
+    .prompt { font-size: 12px; color: var(--err); font-weight: bold; margin-bottom: 5px; }
+    textarea, select, input[type="text"], input[type="number"] { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); }
+    textarea { min-height: 76px; resize: vertical; }
+    button { padding: 8px 14px; margin: 3px 2px 3px 0; cursor: pointer; background: var(--jhu-navy); color: #fff; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; }
+    button:hover { background: var(--jhu-dark); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.gold { background: var(--jhu-gold); color: #fff; }
+    button.gold:hover { background: #966d08; }
+    button.danger { background: var(--err); }
+    button.danger:hover { background: #7f1d1d; }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    .status { color: var(--ok); font-size: 12px; font-weight: bold; margin-top: 6px; min-height: 18px; }
+    .timer-display { font-size: 46px; font-family: monospace; color: var(--jhu-navy); font-weight: bold; text-align: center; margin: 12px 0 8px; }
+    .pace-badge { text-align: center; font-size: 12px; font-weight: bold; padding: 5px 10px; border-radius: 999px; display: inline-block; background: #e2e8f0; color: #334155; }
+    .pace-good { background: var(--ok-bg); color: var(--ok); }
+    .pace-warn { background: var(--warn-bg); color: var(--warn); }
+    .timer-controls { text-align: center; margin-bottom: 10px; }
+    .q-item { border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; }
+    .q-item.picked { border-color: var(--jhu-navy); background: var(--jhu-warm); }
+    .q-cat { display: inline-block; font-size: 10px; font-weight: bold; text-transform: uppercase; background: #e2e8f0; color: var(--jhu-navy); padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; }
+    .flashcard-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .flashcard-nav span { font-size: 13px; font-weight: bold; color: var(--jhu-navy); }
+    .flashcard { background: #fff; border: 2px solid var(--jhu-navy); border-radius: 12px; padding: 26px; min-height: 195px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07); display: flex; flex-direction: column; justify-content: space-between; }
+    .flashcard-tag { font-size: 11px; font-weight: bold; text-transform: uppercase; background: var(--jhu-navy); color: #fff; padding: 3px 10px; border-radius: 12px; display: inline-block; margin-bottom: 10px; }
+    .flashcard-front h3 { margin: 6px 0; font-size: 20px; }
+    .flashcard-sub { color: var(--muted); font-size: 14px; }
+    .flashcard-back { display: none; font-size: 14px; line-height: 1.6; color: var(--ink); }
+    .flashcard-back strong { color: var(--jhu-navy); }
+    .flashcard.flipped .flashcard-front { display: none; }
+    .flashcard.flipped .flashcard-back { display: block; }
+    .flashcard-hint { font-size: 12px; color: #64748b; text-align: right; margin-top: 14px; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .plan-grid { grid-template-columns: 1fr; } }
+    .plan-col { border-radius: 10px; padding: 15px; }
+    .plan-1 { background: var(--jhu-warm); border: 2px solid var(--jhu-navy); }
+    .plan-2 { background: #eff6ff; border: 2px solid var(--jhu-blue); }
+    .plan-3 { background: #fffbeb; border: 2px solid var(--jhu-gold); }
+    .plan-label { display: inline-block; padding: 4px 11px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 10px; }
+    .plan-1 .plan-label { background: var(--jhu-navy); }
+    .plan-2 .plan-label { background: #1d4ed8; }
+    .plan-3 .plan-label { background: var(--jhu-gold); }
+    .plan-col ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+    .callout { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin: 10px 0; border: 1px solid transparent; }
+    .callout-info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+    .callout-warn { background: var(--warn-bg); border-color: #fde68a; color: var(--warn); }
+    .callout-ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+    .callout-avoid { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
+    .drill-opt { display: block; width: 100%; text-align: left; background: var(--jhu-cream); color: var(--ink); border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 6px; margin: 6px 0; font-weight: 500; }
+    .drill-opt:hover { background: #e2e8f0; }
+    .drill-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: bold; }
+    .drill-opt.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+    .step-list { margin: 6px 0 0; padding-left: 20px; line-height: 1.55; }
+    .step-list li { margin-bottom: 4px; }
+    .weakness-chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; margin: 3px 4px 3px 0; background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
+    .topic-bar-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; margin: 5px 0; background: var(--jhu-cream); font-size: 12.5px; gap: 10px; }
+    .chk-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; margin: 6px 0; background: var(--jhu-cream); font-size: 13px; }
+    .chk-row input { margin-top: 3px; cursor: pointer; width: auto; }
+    .chk-row.done span { text-decoration: line-through; color: var(--muted); }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    table.ref-table th, table.ref-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    table.ref-table th { background: #f1f5f9; color: var(--jhu-navy); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #e2e8f0; color: var(--jhu-navy); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .rep-log { font-size: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-top: 6px; background: #f8fafc; }
+    .grade-box { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 13px; }
+    .grade-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-weight: bold; color: var(--jhu-navy); }
+    .star-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .star-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: bold; }
+    .star-pill.hit { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .star-pill.miss { background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
+    .grade-list { margin: 6px 0 10px; padding-left: 18px; }
+    .grade-list li { margin-bottom: 4px; }
+    .draft-rewrite { background: #fff; border: 1px dashed var(--jhu-navy); border-radius: 6px; padding: 10px 12px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
+    #persistent-notes-container { position: fixed; bottom: 20px; right: 20px; width: 300px; background: #fff; border: 2px solid var(--jhu-gold); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; display: flex; flex-direction: column; transition: height 0.2s ease; }
+    #persistent-notes-header { background: var(--jhu-gold); color: #fff; padding: 8px 12px; font-weight: bold; font-size: 13px; border-radius: 6px 6px 0 0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    #persistent-notes-body { padding: 10px; display: block; }
+    #persistent-notes-body textarea { min-height: 150px; border: 1px solid var(--border); background: var(--jhu-cream); font-size: 12px; resize: none; }
+    #persistent-notes-body textarea:focus { outline: 2px solid var(--jhu-gold); }
+    .notes-collapsed #persistent-notes-body { display: none; }
+    .hide-answer-frame { display: none !important; }
+    #audio-recording-status { display: inline-block; margin-left: 10px; font-weight: bold; color: var(--err); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>JHU Press Budget Officer — Complete Interview Prep Studio</h1>
+      <p class="subtitle">Req. 123045 &bull; Round 1 (50-min Teams) with Erik A. Smist, CPA &bull; Candidate: Christian Hoang &bull; Works Offline via Notepad + Browser</p>
+    </div>
+    <div class="utility-bar">
+      <button class="secondary small" onclick="exportPrepNotes()">Export Notes (.txt)</button>
+      <button class="danger small" onclick="resetPrepState()">Reset Saved Data</button>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="header-stats-left">
+      <div>STAR Stories Ready: <span id="hdr-star-count">0</span>/7</div>
+      <div>Erik Questions Picked: <span id="hdr-q-count">0</span>/5</div>
+      <div>Drills Passed: <span id="hdr-drill-count">0</span>/5</div>
+      <div>50-Q Lab Score: <span id="hdr-lab-score">0/50 (0%)</span></div>
+      <div>Checklist: <span id="hdr-chk-pct">0%</span></div>
+    </div>
+    <div style="font-size:12px; color:#e2e8f0;" id="save-banner">Auto-saved in browser (localStorage)</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="tab1" onclick="switchTab('tab1', this)">1. STAR</div>
+    <div class="tab" data-tab="tab2" onclick="switchTab('tab2', this)">2. Erik Qs</div>
+    <div class="tab" data-tab="tab3" onclick="switchTab('tab3', this)">3. Timer</div>
+    <div class="tab" data-tab="tab4" onclick="switchTab('tab4', this)">4. Pitch</div>
+    <div class="tab" data-tab="tab5" onclick="switchTab('tab5', this)">5. Flashcards</div>
+    <div class="tab" data-tab="tab6" onclick="switchTab('tab6', this)">6. 30-60-90</div>
+    <div class="tab" data-tab="tab7" onclick="switchTab('tab7', this)">7. Mock &amp; Scripts</div>
+    <div class="tab" data-tab="tab8" onclick="switchTab('tab8', this)">8. Intel &amp; Day-Of</div>
+    <div class="tab" data-tab="tab9" onclick="switchTab('tab9', this)">9. Voice &amp; Live Drill</div>
+    <div class="tab" data-tab="tab10" onclick="switchTab('tab10', this)">10. Cheat Sheet &amp; Debrief</div>
+    <div class="tab" data-tab="tab11" onclick="switchTab('tab11', this)">11. Variance &amp; Modeling Lab</div>
+    <div class="tab" data-tab="tab12" onclick="switchTab('tab12', this)">12. Rapid-Fire &amp; Red Flags</div>
+    <div class="tab" data-tab="tab13" onclick="switchTab('tab13', this)">13. Behavioral Story Lab</div>
+    <div class="tab" data-tab="tab14" onclick="switchTab('tab14', this)">14. Erik Q&amp;A Playbook</div>
+    <div class="tab" data-tab="tab15" onclick="switchTab('tab15', this)">15. Business Lines</div>
+    <div class="tab" data-tab="tab16" onclick="switchTab('tab16', this)">16. Comp &amp; Fit Check</div>
+    <div class="tab" data-tab="tab17" onclick="switchTab('tab17', this)">17. Budget Cycle &amp; Formulas (50 Qs)</div>
+  </div>
+  <div id="tab1" class="view active">
+    <div class="callout callout-warn">
+      <strong>Pre-Interview Accuracy Check:</strong> Align your total experience consistently across your application and resume, describe PMI's <em>Introduction: Project Management Professional (PMP)&reg;</em> (Jun 2026) strictly as an introductory course rather than a PMP certification, and have concrete baseline hours, volume, team adoption, and error details ready behind the <strong>70%+</strong> Power Automate overhead reduction.
+    </div>
+    <div id="star-container"></div>
+  </div>
+  <div id="tab2" class="view">
+    <div class="card">
+      <h3>Pick Your Top 5 Questions to Ask Erik Smist</h3>
+      <p class="subtitle" style="margin-bottom:10px;">Select up to 5 questions for Round 1. Save detailed benefits, extra remote flexibility beyond 1&ndash;2 days/week at Homewood, or layoff/freeze speculation for later rounds.</p>
+      <div id="erik-questions-list"></div>
+      <div class="status" id="status-qpick"></div>
+      <h3 style="margin-top:16px;">Custom Questions &amp; Notes for Erik</h3>
+      <textarea id="custom-erik-qs" placeholder="Write any tailored follow-up questions in your own words..."></textarea>
+      <div style="margin-top:8px;">
+        <button onclick="saveCustomErikQs()">Save Custom Questions</button>
+      </div>
+      <div class="status" id="status-custom-qs"></div>
+    </div>
+  </div>
+  <div id="tab3" class="view">
+    <div class="card">
+      <h3>90-Second Pitch &amp; Answer Timer</h3>
+      <p class="subtitle">Target sweet spot for your pitch: <strong>75&ndash;95 seconds</strong> (60&ndash;90s for standard interview answers).</p>
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="timer-controls">
+        <div id="pace-badge" class="pace-badge">Ready &mdash; Aim for 01:00 to 01:30</div>
+      </div>
+      <div class="timer-controls">
+        <button onclick="toggleTimer()" id="btn-timer">Start</button>
+        <button class="secondary" onclick="resetTimer()">Reset</button>
+        <button class="gold small" onclick="logTimerRep()">Log Timed Rep</button>
+      </div>
+      <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border); text-align: center;">
+        <h4 style="margin: 0 0 10px 0; color: var(--jhu-navy);">Pitch Recording (Microphone Check)</h4>
+        <button id="btn-record" onclick="toggleRecording()" class="danger small">Start Recording</button>
+        <span id="audio-recording-status" style="display: none;">Recording...</span>
+        <button id="btn-playback" onclick="playRecording()" class="secondary small" disabled>Play Recording</button>
+        <a id="btn-download-audio" class="pill" style="display:none; margin-left:6px; text-decoration:none; padding:5px 10px;" download="pitch-practice.webm">Download Audio</a>
+        <div class="status" id="status-audio"></div>
+        <audio id="audio-playback" controls style="display:none; margin:10px auto 0; max-width:340px;"></audio>
+      </div>
+      <div class="status" id="status-timer-log"></div>
+      <div id="timer-rep-list"></div>
+    </div>
+  </div>
+  <div id="tab4" class="view">
+    <div class="card">
+      <h3>90-Second Pitch Script</h3>
+      <p class="subtitle" style="margin-bottom:10px;">Flow: <strong>Present (MDH $150M+, 70%+ automation, team lead)</strong> &rarr; <strong>Past (Georgetown $50M, LIRS/FINCA NICRA)</strong> &rarr; <strong>Why Hopkins Press (BioOne integration &amp; Feb 2027 director transition)</strong>.</p>
+      <textarea id="pitch-script" oninput="updatePitchMetrics()" style="min-height: 230px; font-family: Georgia, serif; font-size: 14px;"></textarea>
+      <div style="margin-top:8px;">
+        <button onclick="savePitchScript()">Save Script</button>
+        <button class="secondary" onclick="restoreDefaultPitch()">Restore Default Pitch</button>
+      </div>
+      <div class="status" id="status-pitch"></div>
+      <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+        Word count: <strong id="pitch-word-count">0</strong> words &bull; Estimated read time (~135 wpm): <strong id="pitch-est-sec">0s</strong>
+      </p>
+    </div>
+  </div>
+  <div id="tab5" class="view">
+    <div class="card">
+      <h3>Publishing Finance &amp; JHU Context Primer (10 Flashcards &bull; Keys: &larr; / &rarr; / Space)</h3>
+      <div class="flashcard-nav">
+        <span id="flashcard-counter">Card 1 of 10</span>
+        <div>
+          <button class="small" onclick="prevFlashcard()">&larr; Prev</button>
+          <button class="small" onclick="nextFlashcard()">Next &rarr;</button>
+          <button class="secondary small" onclick="shuffleFlashcards()">Shuffle</button>
+        </div>
+      </div>
+      <div class="flashcard" id="flashcard" onclick="flipFlashcard()">
+        <div class="flashcard-front">
+          <div class="flashcard-tag" id="fc-tag">Tag</div>
+          <h3 id="fc-title">Title</h3>
+          <p class="flashcard-sub" id="fc-sub">Sub</p>
+        </div>
+        <div class="flashcard-back" id="fc-back"></div>
+        <div class="flashcard-hint">Click card or press Space to flip &#8635;</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Capital Plan Reasonableness (Closing Your Known Gap)</h3>
+      <p class="subtitle" style="margin-bottom:10px;">Echo the JD's phrase: <em>&ldquo;reasonableness based on historical trends.&rdquo;</em></p>
+      <div class="grid-2">
+        <div class="kpi-box"><div class="kpi-label">1. Timing vs. Historical Actuals</div><div class="kpi-sub">Compare planned capital spend against historical actual spend timing&mdash;multi-year projects often slip right.</div></div>
+        <div class="kpi-box"><div class="kpi-label">2. Maintenance vs. Strategic</div><div class="kpi-sub">Separate essential upkeep/lifecycle maintenance from strategic projects so trade-offs are clear.</div></div>
+        <div class="kpi-box"><div class="kpi-label">3. Funding &amp; Operating Impact</div><div class="kpi-sub">Check financial capacity plus downstream operating/maintenance costs once assets go live.</div></div>
+        <div class="kpi-box"><div class="kpi-label">4. Risk-Adjusted Plan</div><div class="kpi-sub">Present a risk-adjusted schedule coordinated with JHU Facilities &amp; Real Estate and business leads.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Scenario Judgment Drills (5 Cases)</h3>
+      <div id="drills-container"></div>
+    </div>
+  </div>
+  <div id="tab6" class="view">
+    <div class="card">
+      <h3>30-60-90 Day Plan for Hopkins Press</h3>
+      <div class="plan-grid">
+        <div class="plan-col plan-1">
+          <div class="plan-label">DAYS 1&ndash;30: LEARN</div>
+          <ul>
+            <li>Meet business leads (Books, Journals, HFS, Project MUSE, and BioOne finance).</li>
+            <li>Map budget calendar, central vs. Press touchpoints, and existing templates.</li>
+            <li>Learn Modified Cash to GAAP reconciliation conventions.</li>
+            <li>Audit one recurring report for accuracy and align on success metrics with Erik.</li>
+          </ul>
+        </div>
+        <div class="plan-col plan-2">
+          <div class="plan-label">DAYS 31&ndash;60: OWN</div>
+          <ul>
+            <li>Lead a piece of a budget or forecast cycle with divisional leads.</li>
+            <li>Standardize variance commentary (size, driver, timing vs. permanent, action).</li>
+            <li>Build a driver-based forecast model for one business line.</li>
+            <li>Propose practical refinements to quarterly/leadership reporting.</li>
+          </ul>
+        </div>
+        <div class="plan-col plan-3">
+          <div class="plan-label">DAYS 61&ndash;90: IMPROVE</div>
+          <ul>
+            <li>Deliver an automation or workflow/template improvement.</li>
+            <li>Present a clear financial variance/trend memo to leadership.</li>
+            <li>Draft a practical roadmap for capital timing &amp; BioOne forecasting.</li>
+            <li>Review progress and refine priorities with Erik.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tab7" class="view">
+    <div class="card">
+      <h3>22-Question Bank &amp; Answer Scripts</h3>
+      <p class="subtitle">Filter by category, pick a question to practice, view coaching frames and pitfalls, and save your answer draft.</p>
+      <div class="callout callout-warn" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span><strong>Mock Mode:</strong> Hide answer frames &amp; pitfalls to practice under real interview pressure.</span>
+        <button id="btn-mock-mode" class="gold small" onclick="toggleMockMode()">Enable Mock Mode</button>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <div style="flex:1; min-width:220px;">
+          <label style="font-size:12px; font-weight:bold; color:var(--jhu-navy);">Filter Category</label>
+          <select id="mock-cat-filter" onchange="renderMockQuestions()">
+            <option value="ALL">All Categories (22)</option>
+            <option value="Opening &amp; Fit">Opening &amp; Motivation (4)</option>
+            <option value="Technical">Budgeting, Variance, GAAP &amp; Capital (6)</option>
+            <option value="Publishing">Publishing Finance, BioOne &amp; S2O (4)</option>
+            <option value="Behavioral">Behavioral STAR (5)</option>
+            <option value="Logistics">Salary, Hybrid &amp; Leadership Fit (3)</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end;">
+          <button class="gold" onclick="pickRandomMockQuestion()">Pick Random Question</button>
+        </div>
+      </div>
+      <div id="mock-q-list" style="margin-top:12px;"></div>
+    </div>
+    <div class="card" id="mock-active-card">
+      <h3>Active Question &amp; Answer Draft</h3>
+      <div id="mock-active-prompt" class="callout callout-info"></div>
+      <div id="mock-hint-container">
+        <div id="mock-active-frame" class="callout callout-ok"></div>
+        <div id="mock-active-avoid" class="callout callout-avoid"></div>
+      </div>
+      <textarea id="mock-answer-draft" style="min-height:110px;" placeholder="Draft or refine your spoken answer here..."></textarea>
+      <div style="margin-top:8px;">
+        <button onclick="saveMockDraft()">Save Answer Draft</button>
+      </div>
+      <div class="status" id="status-mock-draft"></div>
+    </div>
+    <div class="card">
+      <h3>Ready-to-Adapt Answer Scripts</h3>
+      <table class="ref-table">
+        <thead>
+          <tr><th style="width:22%;">Moment</th><th>Recommended Script / Approach</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Biggest Weakness</strong></td><td>&ldquo;I have spent most of my career in compliance-heavy grants work, so formal financial forecasting and modeling is where I am still building depth. I have started building driver-based models on my own, and I would welcome a mentor on the Press&rsquo;s forecasting approach.&rdquo;</td></tr>
+          <tr><td><strong>Why Leave MDH</strong></td><td>&ldquo;I have valued my time at MDH and I am proud of what the team built. I am looking for a role centered on budget planning and analysis, at a mission-driven institution where I can apply my university and grants background. Hopkins Press fits that.&rdquo;</td></tr>
+          <tr><td><strong>What Sets You Apart</strong></td><td>&ldquo;I combine three things: university research budgeting at Georgetown, federal and state award management at scale, and a track record of building automation that cut administrative work by over 70%. I understand how budgets get built, how they get audited, and how to make the process faster.&rdquo;</td></tr>
+          <tr><td><strong>Never Done It (SAP / Capital / 5-Yr)</strong></td><td>3 steps: (1) State plainly what you haven't done; (2) Name closest transferrable work; (3) Explain 30-day ramp-up. Example: &ldquo;I have not used SAP specifically. I have worked across several financial systems and automated reporting around them, so I expect a quick ramp-up.&rdquo;</td></tr>
+          <tr><td><strong>Blank Mind / Curveballs</strong></td><td>Pause, sip water, say &ldquo;Let me gather my thoughts for a moment,&rdquo; restate the question in your own words, and anchor on a concrete example. For estimates/curveballs, state assumptions, break into parts, multiply, and sanity-check aloud.</td></tr>
+          <tr><td><strong>Closing (~20 sec)</strong></td><td>&ldquo;Just that I am very interested in this role. The mix of budget development, analysis for leadership, and process improvement is exactly the work I want to grow in, and the timing, with the BioOne integration and a leadership transition, makes it especially interesting. Thank you for your time.&rdquo;</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="tab8" class="view">
+    <div class="card">
+      <h3>Interviewer Intel: Erik A. Smist, CPA</h3>
+      <div class="grid-2">
+        <div class="kpi-box"><div class="kpi-label">Current Role &amp; Scope</div><div class="kpi-sub">Associate Executive Director &amp; Senior Director of Finance and Administration, Hopkins Press (earlier staff listing used Director, Finance and Administration). Oversees Finance &amp; Accounting, Hopkins Fulfillment Services (HFS), Licensing &amp; Permissions, and Facility Services.</div></div>
+        <div class="kpi-box"><div class="kpi-label">Background &amp; Search Committee</div><div class="kpi-sub">CFO and Controller at The Baltimore Sun (1997&ndash;2008); CPA; Certificate of Accounting (Univ. of Baltimore); B.A. (Univ. of Maryland). Named Oct 2026 to the 9-member ED search committee (chaired by EVP Stephen Gange) for Barbara Kline Pope (retiring Feb 2027).</div></div>
+      </div>
+      <div class="callout callout-info">
+        <strong>Core Philosophy (&ldquo;Mission &amp; Margin&rdquo;):</strong> Remembering longtime director Jack Goellner (Feb 2023), Erik praised balancing the &ldquo;noble duty&rdquo; of scholarly publishing against sound financial footing across interconnected publishing businesses. <em>Research note:</em> No recorded interviews, podcasts, conference talks, or prior budget-role interview transcripts were found; profile lenses are informed hypotheses.
+      </div>
+    </div>
+    <div class="card">
+      <h3>JHU Press Today &amp; University Budget Climate</h3>
+      <div class="grid-4">
+        <div class="kpi-box"><div class="kpi-label">Founded</div><div class="kpi-val">1878</div><div class="kpi-sub">First U.S. university press</div></div>
+        <div class="kpi-box"><div class="kpi-label">Books &amp; Journals</div><div class="kpi-val">~3K / 120</div><div class="kpi-sub">~3,000 backlist, ~150 new/yr; 120 journals (27 societies)</div></div>
+        <div class="kpi-box"><div class="kpi-label">MUSE &amp; BioOne</div><div class="kpi-val">Sep 1, 2026</div><div class="kpi-sub">BioOne integrated Sep 1; MUSE (117K+ books, 200+ journals)</div></div>
+        <div class="kpi-box"><div class="kpi-label">JHU Climate</div><div class="kpi-val">-20% / -10%</div><div class="kpi-sub">Hiring freeze, capital cut 20%, admin cut target 10%</div></div>
+      </div>
+      <p class="subtitle" style="margin-top:10px;">
+        <strong>Live Storylines:</strong> ED Barbara Kline Pope retires Feb 2027 (journals grew ~30% under her tenure); BioOne merger announced May 5, 2026 and integrated Sept 1, 2026 (BioOne Complete distinct; Wendy Queen CTO; BioOne CEO through Jan 2027); AI licensing (mid-2025 book licensing + journals; modest per-title, meaningful cumulative revenue); Subscribe to Open (S2O) threshold &amp; renewal timing. <em>Caution:</em> A 2004 Johns Hopkins Magazine profile noted no university subsidy&mdash;verify or ask rather than asserting as current fact.
+      </p>
+    </div>
+    <div class="card">
+      <h3>Day-of Checklist</h3>
+      <div id="checklist-container"></div>
+    </div>
+  </div>
+  <div id="tab9" class="view">
+    <div class="card">
+      <h3>Live Drill: &ldquo;Instead of Saying...&rdquo; Reframe Trainer</h3>
+      <p class="subtitle">Practice turning reactive or vague phrases into operator-grade budget language.</p>
+      <table class="ref-table">
+        <thead><tr><th>Instead of Saying</th><th>Say Instead</th></tr></thead>
+        <tbody>
+          <tr><td>&ldquo;Things are uncertain.&rdquo;</td><td>&ldquo;I would build a base case plus a downside case tied to the two or three drivers that move the most.&rdquo;</td></tr>
+          <tr><td>&ldquo;I would cut costs.&rdquo;</td><td>&ldquo;I would separate fixed from discretionary spend and show leadership the cost of each trade-off.&rdquo;</td></tr>
+          <tr><td>&ldquo;Variances are bad.&rdquo;</td><td>&ldquo;I look for whether a variance is timing or permanent, then recommend an action or a re-forecast.&rdquo;</td></tr>
+        </tbody>
+      </table>
+      <label style="display:block; margin-top:12px; font-size:12px; font-weight:bold; color:var(--jhu-navy);">Live Spoken Drill Notes</label>
+      <textarea id="voice-drill-notes" placeholder="Write how you'd reframe a tough question out loud in 60-90 seconds..."></textarea>
+      <div style="margin-top:8px;"><button onclick="saveVoiceNotes()">Save Drill Notes</button></div>
+      <div class="status" id="status-voice"></div>
+    </div>
+  </div>
+  <div id="tab10" class="view">
+    <div class="card">
+      <h3>One-Page Cheat Card &amp; Post-Interview Debrief</h3>
+      <div class="grid-2">
+        <div class="kpi-box"><div class="kpi-label">10 Proof Points</div><div class="kpi-sub">1) $150M+ MDH portfolio; 2) Power Automate 70%+ overhead cut; 3) Single-audit defense; 4) Supervise/mentor/evaluate team; 5) Liaison to MDH leadership, DBM, funders; 6) $50M Georgetown research + operating budgets; 7) PI budget building &amp; allowability advice; 8) Variance analysis, reconciliations, closeouts; 9) NICRA negotiation &amp; multi-year budgets (LIRS/FINCA); 10) GAAP-based ledger audits.</div></div>
+        <div class="kpi-box"><div class="kpi-label">24-Hour Thank-You Note Template</div><div class="kpi-sub">Subject: Thank you, Budget Officer conversation &mdash; Reference a specific topic discussed, how the Press is approaching BioOne integration/planning/transition, one follow-up or key takeaway, and reiterate interest to Christian Hoang.</div></div>
+      </div>
+      <h3 style="margin-top:14px;">Post-Interview Debrief Log</h3>
+      <textarea id="debrief-notes" style="min-height:110px;" placeholder="Record what Erik emphasized, questions you got, any follow-up item promised, and your thank-you note checklist..."></textarea>
+      <div style="margin-top:8px;"><button onclick="saveDebrief()">Save Debrief</button></div>
+      <div class="status" id="status-debrief"></div>
+    </div>
+  </div>
+  <div id="tab11" class="view">
+    <div class="card">
+      <h3>Subscription Driver &amp; Scenario Bridge Lab (Downside / Base / Upside)</h3>
+      <p class="subtitle">Practice walking through a subscription driver model (renewal rate, price change, new/expansion subscribers, S20 downside shock, and upside).</p>
+      <div class="grid-3" style="margin-top:10px;">
+        <div><label class="kpi-label">Prior Year Revenue ($K)</label><input type="number" id="m-base" value="2000" oninput="calcDriverBridge()" /></div>
+        <div><label class="kpi-label">Renewal Rate (%)</label><input type="number" id="m-ren" value="90" step="1" oninput="calcDriverBridge()" /></div>
+        <div><label class="kpi-label">Price Increase (%)</label><input type="number" id="m-price" value="4" step="0.5" oninput="calcDriverBridge()" /></div>
+        <div><label class="kpi-label">New / Expansion ($K)</label><input type="number" id="m-new" value="180" oninput="calcDriverBridge()" /></div>
+        <div><label class="kpi-label">Downside / S20 Shock ($K)</label><input type="number" id="m-down" value="250" oninput="calcDriverBridge()" /></div>
+        <div><label class="kpi-label">Upside / Licensing ($K)</label><input type="number" id="m-up" value="120" oninput="calcDriverBridge()" /></div>
+      </div>
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="kpi-box"><div class="kpi-label">Downside Case</div><div class="kpi-val" id="m-out-down">$0K</div><div class="kpi-sub">Threshold / renewal risk</div></div>
+        <div class="kpi-box"><div class="kpi-label">Base Case</div><div class="kpi-val" id="m-out-base">$0K</div><div class="kpi-sub" id="m-out-var">Variance vs. prior yr</div></div>
+        <div class="kpi-box"><div class="kpi-label">Upside Case</div><div class="kpi-val" id="m-out-up">$0K</div><div class="kpi-sub">Favorable upside</div></div>
+      </div>
+      <div id="m-narrative" class="callout callout-info" style="margin-top:12px;"></div>
+    </div>
+  </div>
+  <div id="tab12" class="view">
+    <div class="card">
+      <h3>Rapid-Fire Numbers &amp; Red-Flag Traps to Avoid</h3>
+      <table class="ref-table">
+        <thead><tr><th>Key Metric / Trap</th><th>Exact Fact / Guidance</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MDH Portfolio</strong></td><td>$150M+ state and federal awards (01/2022&ndash;12/2026)</td></tr>
+          <tr><td><strong>Georgetown Portfolio</strong></td><td>$50M sponsored research + departmental operating budgets (4 yrs, 01/2016&ndash;01/2020)</td></tr>
+          <tr><td><strong>Power Automate Impact</strong></td><td>70%+ administrative overhead reduction (be ready with baseline hours, volume, team adoption, and error metrics)</td></tr>
+          <tr><td><strong>PMP Credential Trap</strong></td><td><em>Introduction: Project Management Professional (PMP)&reg;</em> (Jun 2026) is an introductory course&mdash;never imply full PMP certification</td></tr>
+          <tr><td><strong>Experience Span</strong></td><td>Keep total years consistent across notes, resume, and application</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="tab13" class="view">
+    <div class="card">
+      <h3>Behavioral Question-to-STAR Mapping</h3>
+      <table class="ref-table">
+        <thead><tr><th>Behavioral Prompt</th><th>Best STAR Story &amp; Angle</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Found an error in approved numbers</strong></td><td>Story 5 (Discrepancy) or Story 3 (Single-Audit): verify first, quantify impact, raise respectfully, fix root cause/process.</td></tr>
+          <tr><td><strong>Disagreement with a stakeholder</strong></td><td>Story 4 (Georgetown PIs) or Story 2 (MDH/DBM/funders): interests over positions, data/allowability, options, relationship.</td></tr>
+          <tr><td><strong>Tight deadlines (e.g., trustee quarterly cycle)</strong></td><td>Backward-plan from deadline, standard templates, early pre-review, tie-out checkpoints, checklist.</td></tr>
+          <tr><td><strong>Process improvement</strong></td><td>Story 1 (Power Automate 70%+ reduction): redesign steps before automating, preserve controls, measure result.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="tab14" class="view">
+    <div class="card">
+      <h3>Smart Homework Question to Ask Erik</h3>
+      <div class="callout callout-info">
+        <strong>Suggested Question:</strong> &ldquo;With journals and MUSE running on subscriptions and BioOne now in the mix, which revenue line is hardest to forecast, and where would you most want help?&rdquo;
+      </div>
+      <p class="subtitle">Also consider asking how much of the role lives inside Press Finance &amp; Accounting versus connecting to central university processes (Five-Year Plan, capital planning, trustee reporting), and what FY28 milestones come first.</p>
+    </div>
+  </div>
+  <div id="tab15" class="view">
+    <div class="card">
+      <h3>Hopkins Press Business Lines &amp; Budget Drivers</h3>
+      <table class="ref-table">
+        <thead><tr><th>Business Line / Concept</th><th>Key Mechanics &amp; Budget Officer Focus</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Books (~3,000 backlist; ~150 new/yr)</strong></td><td>Backlist = steady baseline cash; frontlist = launch risk, pre-publication cost amortization, bookseller returns reserve, royalties &amp; advances.</td></tr>
+          <tr><td><strong>Journals (120 journals; 27 societies)</strong></td><td>Upfront billing &amp; deferred revenue recognized over service period; Subscribe to Open (S2O) threshold &amp; renewal timing.</td></tr>
+          <tr><td><strong>Project MUSE &amp; BioOne</strong></td><td>MUSE (117K+ books, 200+ journals; 100% returned to nonprofit ecosystem); BioOne (800+ journals; integrated Sep 1, 2026; $78M+ royalties returned since 2001).</td></tr>
+          <tr><td><strong>Hopkins Fulfillment Services (HFS)</strong></td><td>Fee-based warehousing/distribution for other publishers; volume-driven; watch client concentration risk.</td></tr>
+          <tr><td><strong>Rights, Licensing &amp; AI Deals</strong></td><td>Permissions and AI licensing; modest per-title author returns but meaningful cumulative revenue per leadership&mdash;use scenario ranges.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="tab16" class="view">
+    <div class="card">
+      <h3>Position Classification, Compensation &amp; Modality (Req. 123045)</h3>
+      <div class="grid-3">
+        <div class="kpi-box"><div class="kpi-label">Role / Level / Range</div><div class="kpi-val">ATP/04/PE</div><div class="kpi-sub">Fin Planning &amp; Analysis; Press Finance &amp; Accounting</div></div>
+        <div class="kpi-box"><div class="kpi-label">Salary Range</div><div class="kpi-val">$75,135&ndash;$131,510</div><div class="kpi-sub">$103,000 targeted; commensurate w/ experience</div></div>
+        <div class="kpi-box"><div class="kpi-label">Schedule &amp; Modality</div><div class="kpi-val">Modified Hybrid</div><div class="kpi-sub">M-F 8:30am&ndash;5:00pm; 10&ndash;59% on-site (1&ndash;2 days/wk Homewood)</div></div>
+      </div>
+      <div class="callout callout-ok" style="margin-top:12px;">
+        <strong>Round 1 Compensation Stance:</strong> Stay flexible around fit and your experience level rather than naming a low floor or rigid demand early. Confirm comfort with 1&ndash;2 days/week on-site at Homewood.
+      </div>
+    </div>
+  </div>
+  <div id="tab17" class="view">
+    <div class="card">
+      <h3>Operating Budget Build Steps &amp; Core Formulas</h3>
+      <p class="subtitle"><strong>7-Step Operating Budget Build:</strong> (1) Clarify purpose &amp; calendar &rarr; (2) Gather prior-year actuals &amp; trends &rarr; (3) Identify volume, price &amp; headcount drivers &rarr; (4) Build base &amp; downside/upside cases &rarr; (5) Review with budget owners &amp; document assumptions &rarr; (6) Tie out &amp; approve &rarr; (7) Run monthly variance reviews.</p>
+      <p class="subtitle" style="margin-top:8px;"><strong>Variance Bridge Formula:</strong> <code>Forecast = (Prior Base &times; Renewal Rate &times; (1 + Price %)) + New/Expansion &minus; Downside Shock + Upside</code>. Always separate <em>timing</em> vs. <em>permanent</em> variances and pair each with an action or re-forecast.</p>
+    </div>
+    <div class="card" id="score-weakness-card">
+      <h3>Scoreboard &amp; Weakness Diagnostic (50-Problem Bank)</h3>
+      <div class="grid-4" style="margin-top:10px;">
+        <div class="kpi-box"><div class="kpi-label">Answered</div><div class="kpi-val" id="lab-answered-val">0 / 50</div><div class="kpi-sub">Core budget problems attempted</div></div>
+        <div class="kpi-box"><div class="kpi-label">Correct Score</div><div class="kpi-val" id="lab-correct-val">0 pts</div><div class="kpi-sub" id="lab-pct-sub">0.0% accuracy</div></div>
+        <div class="kpi-box"><div class="kpi-label">Weakness Topics</div><div class="kpi-val" id="lab-weak-count">None yet</div><div class="kpi-sub">Topics &lt; 75% or with misses</div></div>
+        <div class="kpi-box"><div class="kpi-label">Targeted Drill Score</div><div class="kpi-val" id="lab-drill-score">0 / 0</div><div class="kpi-sub">Extra practice on weak areas</div></div>
+      </div>
+      <div style="margin-top:12px;"><div class="kpi-label" style="margin-bottom:4px;">Identified Areas of Weakness</div><div id="lab-weakness-list"></div></div>
+      <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button class="gold" onclick="generateWeaknessProblems()">Generate Targeted Problems for Weak Areas</button>
+        <button class="secondary small" onclick="reshuffleAllLabOptions()">Reshuffle Choice Order</button>
+        <button class="secondary small" onclick="resetBudgetLabAnswers()">Reset 50-Q &amp; Weakness Answers</button>
+      </div>
+      <div id="lab-topic-breakdown" style="margin-top:14px;"></div>
+    </div>
+    <div class="card" id="weakness-drill-card" style="display:none;">
+      <h3>Targeted Weakness Reinforcement Problems</h3>
+      <p class="subtitle" style="margin-bottom:12px;">Generated from your missed questions and lowest-scoring budgeting topics. Choice order is shuffled and selecting a wrong answer shows step-by-step math to get the right answer.</p>
+      <div id="weakness-problems-container"></div>
+    </div>
+    <div class="card">
+      <h3>50 Budget Cycle, Formula &amp; Erik Smist Interview Problems</h3>
+      <p class="subtitle" style="margin-bottom:10px;">Includes budget cycle steps, operating &amp; personnel budgets, variance bridges, subscriptions/S2O, publishing books/returns/royalties, fulfillment/licensing, capital reasonableness, break-even/cash/GAAP, and rapid mental-math questions Erik might ask live. Answer choice positions are shuffled dynamically.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+        <div style="flex:1; min-width:240px;">
+          <label style="font-size:12px; font-weight:bold; color:var(--jhu-navy);">Filter by Topic</label>
+          <select id="lab-topic-filter" onchange="renderBudgetLab()">
+            <option value="ALL">All Topics (50 Problems)</option>
+            <option value="Budget Cycle & Governance">1. Budget Cycle & Governance (6)</option>
+            <option value="Operating & Personnel">2. Operating & Personnel Budgets (6)</option>
+            <option value="Variance & Bridge">3. Variance Analysis & Bridge (6)</option>
+            <option value="Subscriptions & S2O">4. Subscriptions, Renewals & S2O (6)</option>
+            <option value="Publishing Books & Royalties">5. Books, Returns & Royalties (6)</option>
+            <option value="Fulfillment & Licensing">6. HFS Fulfillment & Licensing/AI (5)</option>
+            <option value="Capital & Scenarios">7. Capital Reasonableness & Scenarios (5)</option>
+            <option value="Accounting & Cash">8. GAAP, Deferred Rev & Cash (5)</option>
+            <option value="Erik Rapid Interview Math">9. Erik Rapid Interview Math (5)</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end;">
+          <button class="small secondary" onclick="showOnlyIncorrectLab()">Show Only Missed / Unanswered</button>
+        </div>
+      </div>
+      <div id="budget-lab-container"></div>
+    </div>
+  </div>
+  <div id="persistent-notes-container" class="notes-collapsed">
+    <div id="persistent-notes-header" onclick="toggleScratchpad()">
+      <span>Quick Scratchpad (Auto-Saved)</span>
+      <span id="scratchpad-toggle-icon">+</span>
+    </div>
+    <div id="persistent-notes-body">
+      <textarea id="quick-scratchpad" oninput="saveScratchpad()" placeholder="Jot down quick triggers, numbers, or cues during practice..."></textarea>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = "JHU_PRESS_REQ_123045_PREP_COMBINED_V4";
 
-    // PASTE YOUR FIREBASE CONFIG HERE (replace the whole object below)
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+    const DEFAULT_PITCH = `I am a finance and grants leader with experience across the nonprofit, university, and public sectors. Right now I manage a $150-million-plus portfolio of state and federal awards at the Maryland Department of Health, where I handle budget development, reconciliation, reporting, and audit defense, and I supervise and mentor a team of finance and grant specialists. I also built automated reconciliation workflows in Power Automate that cut administrative overhead by over seventy percent.
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    
-    // Global variables for cloud sync
-    window.currentUser = null;
-    window.db = db;
-  </script>
-<title>JHU Budget Officer Coach</title>
-<style>
-body{font-family:Arial,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:#1a1a1a;background:#f6f8fb}
-h1{font-size:20px;color:#002d72}h2{font-size:17px;color:#002d72}
-nav button{padding:8px 12px;margin:2px;border:0;border-radius:6px;background:#dde5f2;cursor:pointer}
-nav button.on{background:#002d72;color:#fff}
-.card{background:#fff;border:1px solid #d5dce8;border-radius:8px;padding:12px;margin:10px 0}
-textarea{width:100%;height:190px;box-sizing:border-box;font-size:14px;padding:8px}
-input,select{padding:6px;margin:3px 0;width:100%;box-sizing:border-box}
-.b{background:#002d72;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;margin:4px 4px 4px 0}
-.big{font-size:34px;font-weight:bold}.g{color:#1a7f37}.o{color:#b8860b}.r{color:#c0392b}
-.bar{background:#e5e9f0;height:8px;border-radius:4px}.bar i{display:block;height:8px;border-radius:4px;background:#002d72}
-small{color:#555}.out,.m{background:#eef3fb;padding:8px;border-radius:6px;margin-top:6px;white-space:pre-line}
-.m{background:#fff8e6;border-left:4px solid #e0a800}
-.warn{background:#fee;border-left:4px solid #c0392b;padding:10px;border-radius:4px;margin:10px 0}
-.quiz-option{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;font-size:15px;font-weight:500;transition:background 0.2s}
-.quiz-option:hover{background:#e2e8f0}
-.quiz-option.correct{background:#dcfce7;border-color:#16a34a;color:#166534;font-weight:bold}
-.quiz-option.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b;font-weight:bold}
-.quiz-feedback{margin-top:15px;padding:15px;border-radius:8px;font-size:14px;line-height:1.6}
-.feedback-correct{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
-.feedback-wrong{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
-.life-card{border-left: 4px solid #002d72;}
-.life-title{color:#002d72; font-weight:bold; font-size:16px; margin-bottom:8px;}
-.life-context{font-size:13px; color:#333; margin-bottom:10px;}
-.life-spoken{background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:6px; font-size:14px; font-style:italic; color:#166534; line-height:1.5;}
-</style></head><body>
-<h1>JHU Press Budget Officer Coach</h1>
-<nav id="nav"></nav><div id="v"></div>
-<script>
-const Q=[
-{t:'b',q:'Tell me about a time you found an error in numbers someone senior had approved.',m:'S: While reconciling [program/award] at MDH, a balance in an approved [report] did not tie.\nT: Confirm the error and correct it before it reached auditors or leadership.\nA: I verified against source records first, quantified the [$X] difference, documented the cause, and brought it to [supervisor] with a recommended correction. Then I added a tie-out step to our reconciliation process.\nR: It was corrected before [audit/report]. The new check caught [N] similar issues afterward.'},
-{t:'b',q:'Tell me about a time you improved a financial process or report.',m:'S: Reconciliation and tracking across our $150M+ portfolio of state and federal awards took heavy manual effort.\nT: Cut overhead and manual error while keeping compliance and audit readiness intact.\nA: I mapped and simplified the steps first, then built automated reconciliation and tracking workflows in Power Automate. I tested them against manual results, kept the approvals and audit trail, and trained my team.\nR: Administrative overhead fell by over 70%, from [baseline hours] to [new hours] per [cycle]. Next I would [improvement].'},
-{t:'b',q:'Describe a disagreement with a stakeholder over a budget. How was it resolved?',m:'S: At Georgetown, a PI wanted [cost] in a proposal budget that the sponsor rules did not allow.\nT: Keep the budget compliant without damaging the relationship.\nA: I listened to the research need, showed the sponsor guideline and the audit risk, and offered [allowable alternative]. I followed up in writing.\nR: The budget went out compliant, the PI [agreed/understood], and charges stayed accurate after award.'},
-{t:'b',q:'Tell me about a time you worked under a tight deadline with high stakes.',m:'S: Auditors requested support for state and federal expenditures by [date] during a single audit.\nT: Deliver complete, accurate documentation on time.\nA: I planned backward from the deadline, prioritized by dollar size and risk, pre-reviewed and tied out each package, tracked status on a checklist, and divided work across my team.\nR: We delivered [on time] with [number] findings, and I changed [process] afterward.'},
-{t:'b',q:'Tell me about a time you explained complex financial results to a non-finance leader.',m:'S: MDH program leadership needed to understand why [award/program] was running [over/under] plan.\nT: Make the issue clear enough to decide quickly.\nA: I led with the answer: the size of the variance, the driver, whether it was timing or permanent, and my recommendation. I used a one-page bridge instead of the full spreadsheet.\nR: Leadership decided to [action] within [timeframe], and the forecast was updated.'},
-{t:'b',q:'Describe a time you had to adjust a budget or forecast because funding or conditions changed.',m:'S: [Award] changed through a [modification/slower spending/funding change] mid-year.\nT: Keep the budget accurate, funded and compliant.\nA: I recalculated burn rate, identified the driver, built a revised projection, and worked with program units and DBM on a rebudget recommendation.\nR: Leadership approved [decision]; we avoided [lapse/overspend of $X].'},
-{t:'b',q:'Tell me about a time you led or developed a team member.',m:'S: I supervise a team of [N] finance and grant specialists with varied workloads.\nT: Raise consistency and capability.\nA: I set performance goals, prioritized workload, mentored [person] on [skill], created a [checklist/training], and conducted annual evaluations.\nR: [Measurable result: fewer errors, faster closeouts, a promotion].'},
-{t:'b',q:'Tell me about a time you handled an audit or a compliance finding.',m:'S: Auditors reviewed state and federal expenditures in [year].\nT: Prepare documentation and defend the numbers clearly.\nA: I led audit readiness, organized support by [method], explained transactions to the auditors, and closed gaps they raised.\nR: [Outcome: findings or none]. Afterward I [process change].'},
-{t:'k',q:'Walk me through how you would build an operating budget from scratch.',k:['prior','actual','driver','assum','scenario','review','owner','reconcil','monitor','variance','calendar','base'],m:'I would clarify purpose and calendar, gather prior-year actuals and trends, identify the drivers (volume, price, headcount), build a base case and scenarios, review with budget owners and document assumptions, reconcile totals, then monitor monthly with variance reviews. At MDH I did this across a $150M+ portfolio; at LIRS I built multi-year budgets.'},
-{t:'k',q:'How do you explain a budget variance to a non-finance leader?',k:['driver','timing','permanent','materiality','threshold','action','recommend','bridge','forecast','simple'],m:'Lead with the answer: how big, what drove it, whether it is timing or permanent, and what I recommend. I apply a materiality threshold, use a simple bridge, and end with one action or a re-forecast.'},
-{t:'k',q:'What is the difference between modified cash and GAAP reporting, and why does it matter?',k:['accrual','cash','reconcil','gaap','revenue','expense','timing','deferred','financial statement','bridge'],m:'My understanding is that internal budget reporting can treat some items on a cash-like basis while financial statements follow GAAP accruals, so the two must be reconciled. I have done GAAP reconciliations at MDH, and I would learn JHU\'s specific conventions quickly and ask how the Press applies them.'},
-{t:'k',q:'How would you review a capital plan for reasonableness?',k:['historical','timing','slip','actual','pattern','capacity','maintenance','strategic','risk','operating cost','financing','facilities'],m:'I would compare planned spending timing with historical actual patterns, since projects usually slip right, separate maintenance from strategic projects, test cost and timing assumptions, check financing and operating-cost impact, and confirm financial capacity matches programmatic need, partnering with facilities. I have not run a capital plan, but closeouts and timing variances on multi-year awards are my closest experience.'},
-{t:'k',q:'How would you budget for a publisher with books, journals and subscriptions?',k:['backlist','frontlist','returns','renewal','deferred','subscription','driver','scenario','royalt','fulfillment','rights','range'],m:'I would forecast each revenue line on its own drivers: frontlist and backlist books with a returns reserve, journal and MUSE subscriptions on renewal rates and deferred revenue, fee-based fulfillment on client volume, and rights and AI licensing as ranges because they are lumpy. Then build a base and downside case, and ask which line is hardest to forecast.'},
-{t:'k',q:'Why move from grants management into budget and financial planning?',k:['planning','analysis','strategy','forecast','mission','leadership','variance','budget development','portfolio','mentor'],m:'My grants work is already budget development, variance analysis, spend forecasting and leadership reporting. I want to apply it to planning and strategy at a mission-driven institution, especially with the BioOne integration and a leadership transition, where careful planning matters.'}
-];
-const VERBS=['built','led','created','analyzed','negotiated','designed','implemented','reconciled','developed','presented','recommended','identified','automated','trained','verified','reviewed','proposed','redesigned','documented','coordinated'];
-const has=(l,a)=>a.filter(k=>l.includes(k)).length;
-function gS(t){const l=t.toLowerCase(),w=t.trim().split(/\s+/).filter(Boolean).length,f=[];
- const S=Math.min(15,has(l,['when ','at ','during','situation','context','was responsible','last year','portfolio','our team','while '])*5);
- const T=Math.min(15,has(l,['goal','needed to','had to','objective','my role','tasked','charged with','responsible for','priority'])*5);
- const i=(l.match(/\bi\b/g)||[]).length,we=(l.match(/\bwe\b/g)||[]).length;
- const A=Math.min(25,has(l,VERBS)*4+(i>=4?5:0));
- const R=Math.min(25,has(l,['result','reduced','increased','saved','improved','outcome','resulted','cut ','avoided','passed','no findings','zero','decreased','learned'])*5);
- const n=(t.match(/\d[\d,.]*/g)||[]).length,N=Math.min(10,n*3),L=(w>=120&&w<=300)?10:(w>=80&&w<=380)?6:2;
- if(S<10)f.push('Situation: set the scene in 1-2 sentences (where, when, stakes).');
- if(T<10)f.push('Task: state YOUR responsibility or goal.');
- if(A<18)f.push('Action: more "I" statements with strong verbs; describe your steps in order.');
- if(we>i)f.push('Too many "we": shift to "I".');
- if(R<15)f.push('Result: end with the outcome and what changed afterward.');
- if(N<7)f.push('Quantify: add dollars, percentages, counts or timeframes.');
- if(w<80)f.push('Too short ('+w+' words). Aim for 120-300.');
- if(w>380)f.push('Too long ('+w+' words). Tighten to 60-90 seconds spoken.');
- return{score:S+T+A+R+N+L,parts:[['Situation',S,15],['Task',T,15],['Action',A,25],['Result',R,25],['Numbers',N,10],['Length',L,10]],f}}
-function gK(t,q){const l=t.toLowerCase(),w=t.trim().split(/\s+/).filter(Boolean).length,f=[];
- const miss=q.k.filter(k=>!l.includes(k)),cov=Math.min(1,(q.k.length-miss.length)/Math.ceil(q.k.length*.6)),L=w>=60?15:w>=35?8:2;
- if(miss.length)f.push('Consider covering: '+miss.slice(0,5).join(', ')+'.');
- if(w<60)f.push('Add depth (60-120 words): point first, then structure, then an example.');
- if(!/\d/.test(t))f.push('Add one real number or example from your experience.');
- return{score:Math.round(cov*85+L),parts:[['Concept coverage',Math.round(cov*85),85],['Depth',L,15]],f}}
+Before that I was Business Manager at Georgetown University, where I managed a $50-million sponsored research portfolio and departmental operating budgets, and advised faculty and leadership on budgets and resource allocation. Earlier, at LIRS and FINCA International, I built multi-year budgets and negotiated indirect cost rate agreements for federal awards.
 
-const LIFE=[
-{
-  stage: "1. Planning & Guidelines",
-  desc: "Central budget office sets the calendar, assumptions (enrollment, tuition, salary pool, benefits rate, inflation) and templates. Leadership issues planning guidelines.",
-  spoken: "\"At MDH, I do this every year for our $150M portfolio. I work with program units and the Department of Budget and Management to set the award planning calendar. I help establish the assumptions for what we can actually spend, and I use those to build the templates my team uses to collect the data.\""
-},
-{
-  stage: "2. Development & Submission",
-  desc: "Divisions build revenue and expense requests (salary, fringe, supplies, services, capital) with assumptions and a Five-Year Plan view.",
-  spoken: "\"This is where my Georgetown experience comes in. I built budgets for Principal Investigators to review, advising them on what the sponsor would actually allow. I also did this at LIRS, where I built multi-year budgets and negotiated indirect cost rates. I know how to work with program owners to build a budget that is both compliant and realistic.\""
-},
-{
-  stage: "3. Review & Negotiation",
-  desc: "Budget officers compare submissions to prior actuals and trends, then brief the Provost, EVP Finance and deans. One-time vs. recurring items and trade-offs are resolved.",
-  spoken: "\"I do this at MDH when I review subrecipient budgets. I look at the line items, the indirect costs, and the justifications to make sure they are complete and allowable. When there is a discrepancy, I don't just flag it—I advise leadership on what the financial impact is, so they can make a decision.\""
-},
-{
-  stage: "4. Approval",
-  desc: "Operating and Capital Budget and Five-Year Plan go to the Trustee Finance Committee, then the Board. The approved budget is loaded to the ledger (JD names SAP) as the control baseline.",
-  spoken: "\"I haven't presented directly to a Board of Trustees, but I have served as the liaison between program units, MDH leadership, and DBM. I know how to prepare the documentation and the briefings that leadership needs to present. And when the budget is approved, I know exactly how it gets loaded into the system—I use FMIS and R*STARS every day to execute it.\""
-},
-{
-  stage: "5. Maintenance & Monitoring",
-  desc: "Monthly and quarterly actual vs. budget, variance analysis (timing vs. permanent), year-end forecasts, quarterly trustee reports with the Controller. Modified cash is reconciled to GAAP.",
-  spoken: "\"This is the core of my daily work. I monitor monthly expenditures against the funder-approved budget lines. When I see a variance, I figure out if it's timing or permanent. I reconcile everything in FMIS. And I have done the GAAP close work at Georgetown and FINCA, so I understand how to bridge the internal cash reporting to the official financial statements.\""
-},
-{
-  stage: "6. Changes to Funding",
-  desc: "Federal cuts, enrollment shifts, gifts, reallocations. Tools: budget transfers, supplemental requests, reserve draws, hiring or spend holds, re-forecast. Document source, amount, recurring vs. one-time, approver.",
-  spoken: "\"I handle this constantly because federal grant funding shifts. If an award changes mid-year, I recalculate the burn rate, identify the driver, and build a revised projection. Then I work with program units and DBM on a rebudget recommendation. My goal is always to keep the budget accurate and avoid any lapse or overspend.\""
-},
-{
-  stage: "7. Year-End Close",
-  desc: "Accruals and cutoff, clear suspense and cost transfers, reconcile to the ledger, decide carryforward or lapse, true up capital timing. Feeds audited statements and next year's baseline.",
-  spoken: "\"I handle closeouts and single-audit support. I run the single-audit defense reviews, prepare the documentation, and explain the transactions to the auditors. Because I built automated reconciliation workflows in Power Automate, our closeout process is faster and cleaner—it actually helped us maintain a zero major audit findings record.\""
-}
-];
+What draws me to Hopkins Press is the chance to bring that budgeting and analysis experience to a mission-driven organization at an interesting moment, with the BioOne integration and a leadership transition, where careful planning really matters.`;
 
-const MathEngine = {
-  fmt: (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n),
-  generate: function() {
-    const types = [
-      () => { const budget = Math.floor(Math.random() * 50 + 10) * 10000; const actual = budget + (Math.floor(Math.random() * 20) - 10) * 5000; const diff = actual - budget; const pct = (diff / budget) * 100; return { question: `Your department's approved budget is ${this.fmt(budget)}. At year-end, actual expenditures total ${this.fmt(actual)}. What is the variance percentage?`, correct: `${pct.toFixed(1)}%`, distractors: [`${(Math.abs(pct)).toFixed(1)}%`, `${(diff/budget*100).toFixed(1)}%`, `${(diff/actual*100).toFixed(1)}%`], explanation: `Variance = Actual - Budget = ${this.fmt(actual)} - ${this.fmt(budget)} = ${this.fmt(diff)}. Percentage = Variance / Budget = ${this.fmt(diff)} / ${this.fmt(budget)} = ${pct.toFixed(1)}%.` }; },
-      () => { const award = Math.floor(Math.random() * 50 + 10) * 100000; const elapsed = Math.floor(Math.random() * 6) + 3; const spent = Math.floor((award / 12) * elapsed * (0.8 + Math.random() * 0.4)); const burn = spent / elapsed; const projected = burn * 12; return { question: `A grant has a total award of ${this.fmt(award)}. After ${elapsed} months, ${this.fmt(spent)} has been spent. Based on the current monthly burn rate, what is the projected total spend at the end of 12 months?`, correct: `${this.fmt(projected)}`, distractors: [`${this.fmt(spent * 12)}`, `${this.fmt(award)}`, `${this.fmt(burn * (12 - elapsed))}`], explanation: `Monthly burn rate = ${this.fmt(spent)} / ${elapsed} months = ${this.fmt(burn)}/month. Projected total = ${this.fmt(burn)} x 12 months = ${this.fmt(projected)}.` }; },
-      () => { const ytd = Math.floor(Math.random() * 40 + 20) * 10000; const months = Math.floor(Math.random() * 5) + 6; const oneTime = Math.floor(Math.random() * 5) * 10000; const budget = ytd + (ytd / months) * (12 - months) + oneTime + (Math.floor(Math.random() * 10) - 5) * 5000; const forecast = ytd + (ytd / months) * (12 - months) + oneTime; const varAmt = budget - forecast; return { question: `A program has spent ${this.fmt(ytd)} year-to-date through month ${months}. There is ${this.fmt(oneTime)} in one-time equipment purchases still to come. Assuming a steady run-rate, will the program be over or under its ${this.fmt(budget)} budget, and by how much?`, correct: `${varAmt >= 0 ? 'Under' : 'Over'} by ${this.fmt(Math.abs(varAmt))}`, distractors: [`${varAmt >= 0 ? 'Over' : 'Under'} by ${this.fmt(Math.abs(varAmt))}`, `Under by ${this.fmt(Math.abs(varAmt) + 5000)}`, `Over by ${this.fmt(Math.abs(varAmt) - 5000)}`], explanation: `Run-rate = ${this.fmt(ytd)} / ${months} = ${this.fmt(ytd/months)}/month. Remaining spend = ${this.fmt((ytd/months)*(12-months))}. Year-end forecast = ${this.fmt(ytd)} + ${this.fmt((ytd/months)*(12-months))} + ${this.fmt(oneTime)} = ${this.fmt(forecast)}. Variance = ${this.fmt(budget)} - ${this.fmt(forecast)} = ${this.fmt(varAmt)}.` }; },
-      () => { const totalDirect = Math.floor(Math.random() * 50 + 20) * 10000; const equipment = Math.floor(Math.random() * 15 + 5) * 10000; const subaward = Math.floor(Math.random() * 10 + 2) * 10000; const mtdcBase = totalDirect - equipment - Math.max(0, subaward - 50000); const rate = 0.15; const indirect = mtdcBase * rate; return { question: `A grant has ${this.fmt(totalDirect)} in direct costs, including ${this.fmt(equipment)} equipment and a ${this.fmt(subaward)} subaward. Using a 15% MTDC indirect rate (excluding equipment and subaward over $50,000), what is the allowable indirect cost?`, correct: `${this.fmt(indirect)}`, distractors: [`${this.fmt(totalDirect * rate)}`, `${this.fmt((totalDirect - equipment) * rate)}`, `${this.fmt((mtdcBase - 50000) * rate)}`], explanation: `MTDC Base = ${this.fmt(totalDirect)} - ${this.fmt(equipment)} - ${this.fmt(Math.max(0, subaward - 50000))} = ${this.fmt(mtdcBase)}. Indirect = ${this.fmt(mtdcBase)} x 15% = ${this.fmt(indirect)}.` }; },
-      () => { const salary = Math.floor(Math.random() * 50 + 50) * 1000; const effort = Math.floor(Math.random() * 5 + 1) * 10; const fringe = 0.30; const charged = salary * (effort / 100); const total = charged + (charged * fringe); return { question: `An employee has a salary of ${this.fmt(salary)}. They charge ${effort}% effort to a grant. Fringe is 30%. What is the total cost (Salary + Fringe) charged to the grant?`, correct: `${this.fmt(total)}`, distractors: [`${this.fmt(charged)}`, `${this.fmt(salary * (effort/100) * fringe)}`, `${this.fmt(salary)}`], explanation: `Salary = ${this.fmt(salary)} x ${effort}% = ${this.fmt(charged)}. Fringe = ${this.fmt(charged)} x 30% = ${this.fmt(charged * fringe)}. Total = ${this.fmt(total)}.` }; },
-      () => { const base = Math.floor(Math.random() * 10 + 5) * 100000; const growth = Math.floor(Math.random() * 5 + 2); const year5 = base * Math.pow(1 + (growth/100), 5); return { question: `A division has a base budget of ${this.fmt(base)}. If it grows ${growth}% per year, what will the budget be in Year 5?`, correct: `${this.fmt(year5)}`, distractors: [`${this.fmt(base * (1 + (growth*5)/100))}`, `${this.fmt(base * Math.pow(1 + (growth/100), 4))}`, `${this.fmt(base + (base * growth/100))}`], explanation: `Formula: Base x (1 + growth)^n. ${this.fmt(base)} x (1 + ${growth/100})^5 = ${this.fmt(year5)}.` }; },
-      () => { const original = Math.floor(Math.random() * 20 + 10) * 10000; const inAmt = Math.floor(Math.random() * 5 + 1) * 10000; const outAmt = Math.floor(Math.random() * 5 + 1) * 10000; const revised = original + inAmt - outAmt; return { question: `Original budget is ${this.fmt(original)}. It receives ${this.fmt(inAmt)} in transfers and transfers out ${this.fmt(outAmt)}. What is the revised budget?`, correct: `${this.fmt(revised)}`, distractors: [`${this.fmt(original + inAmt + outAmt)}`, `${this.fmt(original - inAmt + outAmt)}`, `${this.fmt(original + inAmt)}`], explanation: `Revised = ${this.fmt(original)} + ${this.fmt(inAmt)} - ${this.fmt(outAmt)} = ${this.fmt(revised)}.` }; },
-      () => { const planned = Math.floor(Math.random() * 10 + 5) * 100000; const histPct = Math.floor(Math.random() * 30 + 40); const expected = planned * (histPct / 100); const slip = planned - expected; return { question: `Planned capital spend is ${this.fmt(planned)}. Historically, only ${histPct}% is incurred in year one. What is the expected spend and how much slips?`, correct: `Spend: ${this.fmt(expected)}, Slip: ${this.fmt(slip)}`, distractors: [`Spend: ${this.fmt(planned)}, Slip: ${this.fmt(0)}`, `Spend: ${this.fmt(planned * (histPct/100))}, Slip: ${this.fmt(planned * (1-(histPct/100)) + 5000)}`, `Spend: ${this.fmt(planned * 0.5)}, Slip: ${this.fmt(planned * 0.5)}`], explanation: `Expected = ${this.fmt(planned)} x ${histPct}% = ${this.fmt(expected)}. Slip = ${this.fmt(slip)}.` }; }
+    const STAR_STORIES = [
+      { id: "s1", title: "1. The 70%+ Overhead Reduction (Power Automate)", bestFor: "Process improvement, Lead Analyst, 'improve reporting processes'", s: "Reconciliation and tracking across a $150M+ award portfolio consumed significant administrative effort.", t: "Reduce overhead and manual error while keeping compliance and audit readiness intact.", a: "Built automated reconciliation and tracking workflows in Power Automate; redesigned the process steps before automating them.", r: "Administrative overhead fell by over 70%.", prompt: "FILL IN BEFORE THE INTERVIEW: baseline hours, number of awards or transactions, adoption by your team, error rate before and after, what you would improve next." },
+      { id: "s2", title: "2. Managing a $150M+ Portfolio Through Change", bestFor: "Budget development, forecasting, stakeholder communication", s: "Responsible for a large mix of state and federal awards with different sponsor rules, reporting cycles, and closeout needs.", t: "Keep budgets accurate, funded, and compliant while informing MDH leadership and DBM about financial status.", a: "Led budget development, oversight, billing and reconciliation, reporting, and closeout; served as the liaison between program units, leadership, DBM, and funders.", r: "A portfolio that stayed compliant and was ready for single-audit scrutiny.", prompt: "FILL IN BEFORE THE INTERVIEW: one specific mid-year adjustment or re-forecast, what drove it, what you recommended, and the decision leadership made." },
+      { id: "s3", title: "3. Single-Audit Defense", bestFor: "Accuracy, integrity, controls, pressure", s: "Auditors reviewed state and federal expenditures and needed support and explanations.", t: "Prepare complete documentation and defend the numbers clearly.", a: "Led audit readiness and single-audit defense reviews at MDH; assembled documentation and explained transactions to auditors.", r: "[Your outcome.]", prompt: "FILL IN BEFORE THE INTERVIEW: audit year, number or type of findings (or none), what you changed afterward, and how you organized support." },
+      { id: "s4", title: "4. Advising Principal Investigators at Georgetown", bestFor: "Partnering with divisions, 'work with divisional staff'", s: "Faculty needed accurate budgets and guidance on what the sponsor would allow.", t: "Build compliant, competitive budgets and keep spending on track after award.", a: "Built budgets for PI review; advised faculty and department leadership on resource allocation and allowable costs; handled effort reporting and cost transfers.", r: "Sponsored charges stayed accurate and compliant with award terms.", prompt: "FILL IN BEFORE THE INTERVIEW: a specific PI conversation where you changed a budget, the issue, and the result (awards supported, audit outcome)." },
+      { id: "s5", title: "5. Finding the Discrepancy", bestFor: "Attention to detail, variance analysis, integrity", s: "While reconciling accounts and reviewing vendor submissions as Grants Specialist II, numbers did not tie.", t: "Identify the cause, quantify it, and recommend a correction.", a: "Audited ledgers against GAAP and state/federal rules; performed variance analysis; documented the discrepancy and recommended corrections.", r: "[Your outcome.]", prompt: "FILL IN BEFORE THE INTERVIEW: one real example with the dollar amount, cause, who you told, and how you prevented recurrence. This is your best 'error' story." },
+      { id: "s6", title: "6. Leading and Mentoring a Team", bestFor: "Leadership, 'enhance analytic capacity of the budget team'", s: "As a supervisor you guide a team of finance and grant specialists on varied workloads.", t: "Raise team performance and consistency.", a: "Set performance goals, prioritized workload, mentored staff, and conducted annual evaluations.", r: "[Your outcome.]", prompt: "FILL IN BEFORE THE INTERVIEW: team size, one person you developed, a training or checklist you created, any measurable improvement." },
+      { id: "s7", title: "7. Negotiating Indirect Cost Rates (NICRA)", bestFor: "Financial policy, sponsor knowledge, negotiation", s: "At LIRS and FINCA, federal grants and cooperative agreements needed defensible indirect cost recovery.", t: "Secure an indirect cost rate agreement that reflected real costs and passed review.", a: "Built multi-year budgets and negotiated NICRA agreements with the federal government.", r: "[Your outcome, such as the rate negotiated.]", prompt: "FILL IN BEFORE THE INTERVIEW: agency, approximate rate or change, how you built the cost pools, and what you learned about sponsor negotiation." }
     ];
-    const scenarioFn = types[Math.floor(Math.random() * types.length)];
-    const scenario = scenarioFn.call(this);
-    const allOpts = [scenario.correct, ...scenario.distractors];
-    const uniqueOpts = [...new Set(allOpts)];
-    while(uniqueOpts.length < 4) { uniqueOpts.push(`$${Math.floor(Math.random() * 100) * 1000}`); }
-    const shuffled = uniqueOpts.sort(() => Math.random() - 0.5);
-    return { q: scenario.question, opts: shuffled, ans: scenario.correct, exp: scenario.explanation };
-  }
-};
 
-let PITCH='I am a finance and grants professional with 14+ years across nonprofit, university and public sectors. At the Maryland Department of Health I manage a $150M+ portfolio of state and federal awards: budget development, reconciliation, reporting and audit defense, and I supervise and mentor a team. I also built Power Automate reconciliation workflows that cut administrative overhead by over 70%.\n\nBefore that, as Business Manager at Georgetown, I managed a $50M sponsored research portfolio and departmental operating budgets and advised faculty and leadership. Earlier, at LIRS and FINCA, I built multi-year budgets and negotiated indirect cost rate agreements for federal awards.\n\nI am drawn to Hopkins Press because careful planning matters most now, with the BioOne integration and a leadership transition.\n\nNOTES: Say 14+ years. Say you completed PMI\'s introductory PMP course; never imply you hold the PMP. Replace every [bracket] with a true fact; say "I have not used SAP, and I would ramp up quickly."';
-const M=[
-`S: While reconciling awards, obligations and expenditures in FMIS, a balance in [report] did not tie.\nT: Confirm the error and correct it before it reached leadership or auditors.\nA: I traced it to source records, quantified the $[X] difference, identified the cause, and took it to [supervisor] with a recommended correction. Then I added a check to my reconciliation routine.\nR: It was corrected before [audit]. Our portfolio has had zero major audit findings.`,
-`S: Grants financial processes had gaps and manual steps that slowed reporting.\nT: Improve the workflow and upgrade reporting tools.\nA: I worked with business and technical teams and built [tool] to [track X]. I tested it against manual results and trained staff.\nR: [Hours saved, errors reduced]. Next I would [improvement]. (Mention Power Automate only if true).`,
-`S: A subrecipient submitted [cost] that was not allowable under 2 CFR Part 200.\nT: Protect compliance while keeping the relationship.\nA: I reviewed their documentation, explained the allowability rule, offered options such as [allowable alternative] and technical assistance, and documented the decision.\nR: The cost was [corrected], the agency [understood], and we avoided a questioned cost.`,
-`S: Single Audit follow-up required reviewing findings and tracking corrective action plans by [date].\nT: Deliver accurate, complete documentation on time.\nA: I planned backward from the deadline, prioritized by risk, tied out schedules, tracked status on a checklist, and assigned work to my team.\nR: We delivered [on time], with [outcome]. I changed [process] afterward.`,
-`S: Program leadership needed to understand why [award] spending differed from forecast.\nT: Explain the variance and the funding risk clearly enough to decide.\nA: I led with the answer: size, driver, timing vs. permanent, and my recommendation. I used a one-page comparison of actuals to forecast.\nR: Leadership decided to [action] by [date]; we avoided [lapse of $X].`,
-`S: Actual drawdowns for [program] came in [below/above] my forecast.\nT: Update the forecast and protect the funds.\nA: I compared actuals to the forecast built from spending history, found the driver, revised the projection, and advised leadership on the funding risk.\nR: [Decision made; $X preserved or reallocated].`,
-`S: I supervise five Grants Specialists with varied portfolios.\nT: Raise consistency, accuracy and independence.\nA: I assign work by priority, train staff, and developed guidance materials. I coached [person] on [skill].\nR: [Measurable result: faster closeouts, fewer errors, staff growth].`,
-`S: As Grants Manager I lead risk assessments for 23 subrecipient agencies on a $150M federal portfolio.\nT: Keep the portfolio compliant and audit-ready.\nA: I review documentation, conduct site visits, evaluate allowability, flag questioned costs, and track corrective action plans.\nR: The portfolio has had zero major audit findings.`,
-`I clarify purpose and calendar, gather prior-year actuals and trends, identify drivers, build a base case and scenarios, review with budget owners, document assumptions, reconcile totals, and monitor monthly. At LIRS I helped prepare the annual budget and built budget modules, and at Rainbow Foods I ran budgeting and cash flow forecasting.`,
-`Lead with the answer: size, driver, timing or permanent, and my recommendation. I use a materiality threshold, compare actuals to forecast, and end with one action. I do this when I explain variances to program leadership.`,
-`My understanding is that internal reporting can treat some items on a cash-like basis while financial statements follow GAAP accruals, so someone reconciles the two. I have done GAAP close work at Georgetown and FINCA, and I am a CPA candidate. I would learn JHU's conventions quickly.`,
-`I would compare planned spending timing with historical actual patterns, since projects usually slip, separate maintenance from strategic projects, test assumptions, and check financing and operating-cost impact. My closest experience: at Georgetown I tracked commitments for capital spending. I have not built a capital plan, and I would learn it fast.`,
-`I would forecast each line on its own drivers: books (frontlist, backlist, returns reserve), subscriptions on renewal and deferred revenue, fulfillment on client volume, and rights/AI licensing as ranges. I have run a business P&L at Rainbow Foods, so I think in revenue drivers, though I am new to publishing.`,
-`My grants work is already budget formulation, forecasting, variance analysis and reporting to leadership. I want to apply that to planning and strategy at a mission-driven institution, especially with the BioOne integration and a leadership transition making planning important.`];
-Q.forEach((x,i)=>x.m=M[i]);
+    const ERIK_QUESTIONS = [
+      "The posting describes university-wide operating and capital budgeting and trustee reporting. How much of this role lives within the Press, and where does it connect to central budget processes?",
+      "Who would I partner with most day to day, and who is on the budget team today?",
+      "What would a successful first year look like?",
+      "With BioOne now integrated, how is the Press building it into budgeting and forecasting, and what do you expect to be hardest?",
+      "How will the executive director transition shape planning priorities over the next budget cycle?",
+      "Which revenue lines or cost areas are hardest to forecast right now?",
+      "What systems and tools does the team use for budgeting and reporting today, and where do you see room to improve them?",
+      "As FY28 planning gets underway, what are the key milestones in the first few months?",
+      "You led finance at The Baltimore Sun before the Press. What from that experience shapes how you think about budgeting for a mission-driven publisher?",
+      "What do you enjoy most about working at the Press?",
+      "What are the next steps and timing for the process?",
+      "Is there anything about my background you would like me to clarify?"
+    ];
 
-let tab='Practice',cur=null,mode='b';
-let mathQ = null;
+    const FLASHCARDS = [
+      { tag: "Publishing Finance", title: "Frontlist vs. Backlist", sub: "Catalog structure & launch risk", back: "<strong>What it is:</strong> Newly released titles vs. established catalog (~3,000 backlist titles; ~150 new books/yr at Press).<br><strong>Why a Budget Officer cares:</strong> Backlist provides steady baseline cash; frontlist carries launch risk—budget each cohort differently." },
+      { tag: "Publishing Finance", title: "Title P&L & Pre-Publication Cost", sub: "Upfront production & inventory", back: "<strong>What it is:</strong> Editing, design, and typesetting costs incurred before sale; commonly capitalized/amortized in publishing.<br><strong>Why a Budget Officer cares:</strong> Print-run decisions shape inventory exposure and cash timing." },
+      { tag: "Publishing Finance", title: "Returns Reserve", sub: "Unsold book allowance", back: "<strong>What it is:</strong> Allowance for unsold books returned by booksellers.<br><strong>Why a Budget Officer cares:</strong> Underestimating returns overstates revenue." },
+      { tag: "Publishing Finance", title: "Royalties & Advances", sub: "Author compensation & recoupment", back: "<strong>What it is:</strong> Author royalties on sales; advances recoupable against future royalties.<br><strong>Why a Budget Officer cares:</strong> Accrue as earned; monitor unearned advances." },
+      { tag: "Subscriptions", title: "Subscriptions & Deferred Revenue", sub: "Advance billing & recognition", back: "<strong>What it is:</strong> Journal/MUSE subscriptions billed upfront and recognized over the service period.<br><strong>Why a Budget Officer cares:</strong> Renewal timing drives cash flow and quarterly narratives." },
+      { tag: "Open Access", title: "Subscribe to Open (S2O)", sub: "Commitment threshold model", back: "<strong>What it is:</strong> Content opens to all if library commitments reach a threshold (used by Press & BioOne).<br><strong>Why a Budget Officer cares:</strong> Threshold shortfalls create downside scenarios to model." },
+      { tag: "Platforms & Services", title: "MUSE, BioOne & HFS", sub: "Revenue sharing & fulfillment", back: "<strong>What it is:</strong> MUSE (100% of revenue returned to nonprofit ecosystem), BioOne ($78M+ royalties returned since 2001; integrated Sep 1, 2026), HFS fee-based distribution.<br><strong>Why a Budget Officer cares:</strong> Gross vs. net presentation, payment timing, and client concentration risk." },
+      { tag: "Licensing", title: "Rights, Licensing & AI Deals", sub: "Lumpy & evolving revenue", back: "<strong>What it is:</strong> Permissions and AI licensing agreements (modest per-title returns, meaningful cumulative revenue per leadership).<br><strong>Why a Budget Officer cares:</strong> Use scenario ranges rather than point estimates and document assumptions." },
+      { tag: "Accounting Basis", title: "Modified Cash vs. GAAP", sub: "Internal budget vs. financial statements", back: "<strong>What it is:</strong> Internal cash-like reporting vs. GAAP accrual/financial reporting.<br><strong>Why a Budget Officer cares:</strong> Requires disciplined reconciliation and clear bridge explanations." },
+      { tag: "JHU Context", title: "BioOne + Feb 2027 Transition", sub: "Live Press priorities", back: "<strong>What it is:</strong> BioOne integrated Sep 1, 2026; ED Barbara Kline Pope retires Feb 2027 (search underway).<br><strong>Why a Budget Officer cares:</strong> Build planning and forecasting that handle integration and leadership handoff smoothly." }
+    ];
 
-const $=id=>document.getElementById(id);
-const ld=()=>{try{return JSON.parse(localStorage.getItem('h')||'[]')}catch(e){return[]}};
-    const sv=async (h)=>{
-      // Always save locally as a backup
-      try{ localStorage.setItem('h',JSON.stringify(h.slice(-60))) }catch(e){}
-      
-      // If logged into Google, sync to Firebase
-      if (window.currentUser && window.db) {
-        try {
-          const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
-          await setDoc(doc(window.db, "users", window.currentUser.uid), { history: h.slice(-60) });
-          console.log("Cloud save successful");
-        } catch(e) { console.error("Cloud save failed", e); }
+    const DRILLS = [
+      { q: "Drill 1: A journal line has a Subscribe to Open (S2O) threshold and tighter library budgets. How do you forecast it?", opts: ["Use a single optimistic point estimate based on last year's peak", "Build base and downside scenarios tied to renewal timing and threshold shortfall risk", "Ignore renewal rates and assume flat 5% growth"], ans: 1, exp: "Model base and downside cases around renewal timing and commitment thresholds rather than relying on a single point estimate." },
+      { q: "Drill 2: You have not used SAP before, and Erik asks about SAP budget tools.", opts: ["Claim you have advanced SAP experience anyway", "State candidly you haven't used SAP, highlight cross-system/automation adaptability, and ask for a week-one walkthrough", "Say you don't use software tools"], ans: 1, exp: "Candor plus closest system/automation proof and a fast ramp-up plan builds trust with a CPA." },
+      { q: "Drill 3: How do you test a capital plan for reasonableness?", opts: ["Approve whatever Facilities requests without checking timing", "Compare planned spend against historical actual spend timing, separate maintenance vs. strategic projects, and check operating impact", "Cut all capital projects by 50% automatically"], ans: 1, exp: "Testing historical timing ('reasonableness based on historical trends'), separating maintenance vs. strategic projects, and checking operating-cost/funding impact directly matches the JD." },
+      { q: "Drill 4: How should you describe 'Introduction: Project Management Professional (PMP)®' (Jun 2026)?", opts: ["Say you are a certified PMP", "Describe it accurately as PMI's introductory PMP course", "Leave it off if asked about credentials"], ans: 1, exp: "Accuracy on credentials is essential—especially with a CPA interviewer." },
+      { q: "Drill 5: How should you frame JHU's budget headwinds (hiring freeze, 20% capital cut, 10% admin target)?", opts: ["Speculate on layoffs and whether the Press will shrink", "Stay constructive: focus on base/downside scenarios, fixed vs. discretionary trade-offs, and mission protection", "Avoid mentioning any awareness of financial discipline"], ans: 1, exp: "Constructive scenario thinking and mission-aligned discipline fit Erik's 'mission and margin' philosophy." }
+    ];
+
+    const BUDGET_50_PROBLEMS = [
+      {
+        id: "p01", topic: "Budget Cycle & Governance",
+        q: "Q1: During a 12-month budget cycle where final leadership approval is April 15, divisional templates are sent out on January 10, and budget owner reviews finish March 15, how many full weeks are allocated to divisional submission + owner reviews?",
+        opts: ["7 weeks", "9 weeks and 1 day (64 days)", "12 weeks", "5 weeks"],
+        ans: 1,
+        steps: [
+          "Step 1 — Count days from Jan 10 to Jan 31: 31 − 10 = 21 days.",
+          "Step 2 — Add February (28 days) plus March 1–15 (15 days): 21 + 28 + 15 = 64 days.",
+          "Step 3 — Convert days to weeks: 64 ÷ 7 = 9 weeks and 1 day (about 9.1 weeks)."
+        ]
+      },
+      {
+        id: "p02", topic: "Budget Cycle & Governance",
+        q: "Q2: In the 7-step operating budget build, which step should happen BEFORE gathering divisional driver assumptions and building scenarios?",
+        opts: [
+          "Running monthly variance reviews",
+          "Clarifying budget purpose, calendar milestones, and gathering prior-year actuals/trends",
+          "Publishing final trustee summaries",
+          "Issuing year-end closeout journals"
+        ],
+        ans: 1,
+        steps: [
+          "Step 1 — Anchor on the calendar and baseline first so everyone uses the same assumptions and prior-year actuals.",
+          "Step 2 — Then identify volume, price, and headcount drivers and build base/downside/upside cases.",
+          "Step 3 — Review with budget owners, tie out/approve, and then run monthly variance reviews."
+        ]
+      },
+      {
+        id: "p03", topic: "Budget Cycle & Governance",
+        q: "Q3: A university sets a 10% administrative cost reduction target on a $2,400,000 administrative budget, while excluding $600,000 of non-controllable central charges. What is the dollar reduction target on the controllable base?",
+        opts: ["$240,000", "$180,000", "$60,000", "$300,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Isolate the controllable administrative base: $2,400,000 − $600,000 = $1,800,000.",
+          "Step 2 — Apply the 10% target to the controllable base: $1,800,000 × 0.10 = $180,000.",
+          "Step 3 — Avoid applying 10% blindly to non-controllable items unless explicitly included."
+        ]
+      },
+      {
+        id: "p04", topic: "Budget Cycle & Governance",
+        q: "Q4: A rolling 4-quarter forecast updates every quarter by dropping the oldest quarter and adding one future quarter. If Q1–Q4 current forecast totals $4,800,000, Q1 actuals come in $120,000 lower, and Q5 is projected $200,000 higher than prior Q1, what is the new rolling 4-quarter (Q2–Q5) total?",
+        opts: ["$4,880,000", "$4,680,000", "$5,000,000", "$4,760,000"],
+        ans: 0,
+        steps: [
+          "Step 1 — Note that Q1–Q4 sums to $4,800,000. Replacing Q1 with Q5 changes the rolling 4-quarter total by (Q5 − Q1).",
+          "Step 2 — If Q1 actuals are $120,000 below the prior Q1 assumption, Q1 was $120,000 lower; adding Q5 at +$200,000 relative to that prior baseline gives +$200,000 − $120,000 = +$80,000 net.",
+          "Step 3 — Add net change to $4,800,000: $4,800,000 + $80,000 = $4,880,000."
+        ]
+      },
+      {
+        id: "p05", topic: "Budget Cycle & Governance",
+        q: "Q5: You automate a monthly budget-to-actual consolidation that previously took 28 hours/month across 2 staff (56 staff-hours/month). Automation cuts effort by 75%. How many staff-hours/month are saved?",
+        opts: ["14 hours", "42 hours", "21 hours", "45 hours"],
+        ans: 1,
+        steps: [
+          "Step 1 — Compute total baseline effort: 28 hours × 2 staff = 56 staff-hours per month.",
+          "Step 2 — Multiply by the 75% reduction: 56 × 0.75 = 42 staff-hours saved per month.",
+          "Step 3 — Remaining effort is 56 − 42 = 14 staff-hours per month."
+        ]
+      },
+      {
+        id: "p06", topic: "Budget Cycle & Governance",
+        q: "Q6: If a department's annual budget is $3,600,000 and 45% of expenses occur in Q4 due to year-end publishing/fulfillment seasonality, how much is budgeted in Q4?",
+        opts: ["$900,000", "$1,620,000", "$1,980,000", "$1,440,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Convert 45% to decimal: 0.45.",
+          "Step 2 — Multiply annual budget by 0.45: $3,600,000 × 0.45 = $1,620,000.",
+          "Step 3 — Seasonal weighting prevents false 'unfavorable' or 'favorable' alarms against a flat 25%/quarter split."
+        ]
+      },
+      {
+        id: "p07", topic: "Operating & Personnel",
+        q: "Q7: Four budget analysts earn $78,000, $82,000, $85,000, and $95,000. Fringe benefits are 26% of salaries. What is total compensation (salaries + fringe)?",
+        opts: ["$340,000", "$428,400", "$88,400", "$412,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Sum base salaries: $78,000 + $82,000 + $85,000 + $95,000 = $340,000.",
+          "Step 2 — Calculate fringe at 26%: $340,000 × 0.26 = $88,400.",
+          "Step 3 — Add salaries and fringe: $340,000 + $88,400 = $428,400."
+        ]
+      },
+      {
+        id: "p08", topic: "Operating & Personnel",
+        q: "Q8: A $103,000 role starts 3 months into the 12-month fiscal year (9 months active in FY). Fringe is 25%. What is the FY personnel cost for this position?",
+        opts: ["$128,750", "$96,562.50", "$77,250", "$103,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Prorate salary for 9 of 12 months: $103,000 × (9 ÷ 12) = $77,250.",
+          "Step 2 — Apply 25% fringe to the prorated salary: $77,250 × 0.25 = $19,312.50.",
+          "Step 3 — Sum salary and fringe: $77,250 + $19,312.50 = $96,562.50."
+        ]
+      },
+      {
+        id: "p09", topic: "Operating & Personnel",
+        q: "Q9: A vacant $90,000 position (plus 25% fringe = $112,500 annualized) is frozen for 6 months (half the fiscal year). How much budget is freed up in the current fiscal year?",
+        opts: ["$45,000", "$56,250", "$112,500", "$67,500"],
+        ans: 1,
+        steps: [
+          "Step 1 — Find annualized total cost (salary + fringe): $90,000 × 1.25 = $112,500/year.",
+          "Step 2 — Multiply by 6/12 (0.5) of the year: $112,500 × 0.5 = $56,250.",
+          "Step 3 — Always include fringe when quantifying headcount savings."
+        ]
+      },
+      {
+        id: "p10", topic: "Operating & Personnel",
+        q: "Q10: A unit has $150,000 in fixed overhead and variable operating cost of $12 per order. If volume is 25,000 orders, what is total operating cost?",
+        opts: ["$300,000", "$450,000", "$162,000", "$312,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Compute variable cost: 25,000 orders × $12 = $300,000.",
+          "Step 2 — Add fixed overhead: $150,000 + $300,000 = $450,000.",
+          "Step 3 — Formula: Total Cost = Fixed Cost + (Variable Cost/Unit × Units)."
+        ]
+      },
+      {
+        id: "p11", topic: "Operating & Personnel",
+        q: "Q11: A merit pool is 3.5% on a $1,600,000 salary base, effective halfway through the year (6 months impact in current FY, ignoring fringe). What is the current-year merit expense?",
+        opts: ["$56,000", "$28,000", "$14,000", "$1,628,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Calculate annualized merit increase: $1,600,000 × 0.035 = $56,000.",
+          "Step 2 — Prorate for 6 months (0.5 year): $56,000 × 0.5 = $28,000.",
+          "Step 3 — Note that next year's run-rate impact will be the full $56,000."
+        ]
+      },
+      {
+        id: "p12", topic: "Operating & Personnel",
+        q: "Q12: An indirect cost recovery (NICRA) rate is 20% of Modified Total Direct Costs (MTDC). If MTDC is $750,000, what is the indirect cost recovery amount?",
+        opts: ["$125,000", "$150,000", "$900,000", "$600,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Convert 20% to decimal: 0.20.",
+          "Step 2 — Multiply MTDC by indirect rate: $750,000 × 0.20 = $150,000.",
+          "Step 3 — Total award budget = $750,000 direct + $150,000 indirect = $900,000."
+        ]
+      },
+      {
+        id: "p13", topic: "Variance & Bridge",
+        q: "Q13: Budgeted revenue is $980,000 and actual revenue is $1,029,000. What is the dollar variance and percentage variance?",
+        opts: ["+$49,000 (+5.0% favorable)", "−$49,000 (−5.0% unfavorable)", "+$49,000 (+4.8% favorable)", "+$59,000 (+6.0% favorable)"],
+        ans: 0,
+        steps: [
+          "Step 1 — Dollar variance (Actual − Budget): $1,029,000 − $980,000 = +$49,000 (higher revenue is favorable).",
+          "Step 2 — Percentage variance: $49,000 ÷ $980,000 = 0.05 = +5.0%.",
+          "Step 3 — Always state sign and direction (favorable vs. unfavorable)."
+        ]
+      },
+      {
+        id: "p14", topic: "Variance & Bridge",
+        q: "Q14: Budgeted expense is $520,000 and actual expense is $551,200. What is the expense variance?",
+        opts: ["+$31,200 favorable", "$31,200 unfavorable (+6.0% over budget)", "$31,200 unfavorable (+5.7% over budget)", "−$31,200 favorable"],
+        ans: 1,
+        steps: [
+          "Step 1 — Actual spend ($551,200) exceeds budget ($520,000) by $31,200 (unfavorable for expenses).",
+          "Step 2 — Divide by budget: $31,200 ÷ $520,000 = 0.06 = 6.0% over budget.",
+          "Step 3 — Unlike revenue, spending more than budget is unfavorable."
+        ]
+      },
+      {
+        id: "p15", topic: "Variance & Bridge",
+        q: "Q15: A division has a $100,000 unfavorable variance: $30,000 comes from price/rate increase (permanent) and $70,000 comes from higher unit volume (tied to higher sales). How should you classify them?",
+        opts: ["$100,000 pure waste/overspend", "$30,000 rate/price variance + $70,000 volume-driven variance (check if revenue also rose)", "$70,000 rate variance + $30,000 volume variance", "$100,000 timing variance"],
+        ans: 1,
+        steps: [
+          "Step 1 — Separate rate/price ($30,000) from volume ($70,000).",
+          "Step 2 — Volume-driven expense increases often accompany higher activity/revenue, whereas rate increases change unit economics.",
+          "Step 3 — Present both drivers clearly rather than calling all $100,000 poor control."
+        ]
+      },
+      {
+        id: "p16", topic: "Variance & Bridge",
+        q: "Q16: YTD budget is $1,500,000; YTD actual is $1,380,000 ($120,000 under budget). You find $85,000 is delayed billing/invoices expected next month, and $35,000 is a permanent vendor discount. What is the revised full-year variance impact if no other changes occur?",
+        opts: ["$120,000 favorable", "$35,000 favorable (since $85,000 shifts into later months)", "$85,000 unfavorable", "$155,000 favorable"],
+        ans: 1,
+        steps: [
+          "Step 1 — Identify timing vs. permanent: $85,000 is timing (will occur later in the year); $35,000 is permanent.",
+          "Step 2 — Exclude timing when estimating annual savings: $120,000 − $85,000 = $35,000.",
+          "Step 3 — State that $85,000 is a timing shift so leadership doesn't double-count it as permanent savings."
+        ]
+      },
+      {
+        id: "p17", topic: "Variance & Bridge",
+        q: "Q17: Your materiality policy flags any line item variance over $25,000 OR 10%. Line A has a $28,000 variance on a $400,000 budget (7%). Line B has a $12,000 variance on a $100,000 budget (12%). Which lines require commentary?",
+        opts: ["Only Line A", "Only Line B", "Both Line A and Line B", "Neither"],
+        ans: 2,
+        steps: [
+          "Step 1 — Check threshold ('over $25,000 OR 10%'): Line A is $28,000 (> $25,000) -> Flagged.",
+          "Step 2 — Check Line B: 12% (> 10%) -> Flagged.",
+          "Step 3 — Because the rule uses OR, both Line A and Line B trigger commentary."
+        ]
+      },
+      {
+        id: "p18", topic: "Variance & Bridge",
+        q: "Q18: Forecast is $2,150,000 and prior-year actual was $2,000,000. Bridge items are: Renewal/base retention (−$140,000), Price increase (+$80,000), New/expansion (+$160,000), and One-time licensing (+$50,000). Check the bridge sum.",
+        opts: ["−$140K + $80K + $160K + $50K = +$150K -> $2,150K (ties out)", "+$100K -> $2,100K (off by $50K)", "+$200K -> $2,200K (off by $50K)", "−$150K -> $1,850K"],
+        ans: 0,
+        steps: [
+          "Step 1 — Sum the bridge components: −$140,000 + $80,000 = −$60,000.",
+          "Step 2 — Add new/expansion and licensing: −$60,000 + $160,000 + $50,000 = +$150,000.",
+          "Step 3 — Add to prior-year $2,000,000: $2,000,000 + $150,000 = $2,150,000 (ties out to forecast)."
+        ]
+      },
+      {
+        id: "p19", topic: "Subscriptions & S2O",
+        q: "Q19: Prior-year subscription revenue is $800,000. Renewal rate is 90%, price increase is 5%, and new sales are $60,000. What is projected revenue?",
+        opts: ["$816,000", "$840,000", "$876,000", "$780,000"],
+        ans: 0,
+        steps: [
+          "Step 1 — Renewing base: $800,000 × 0.90 = $720,000.",
+          "Step 2 — Apply 5% price increase: $720,000 × 1.05 = $756,000.",
+          "Step 3 — Add $60,000 new sales: $756,000 + $60,000 = $816,000."
+        ]
+      },
+      {
+        id: "p20", topic: "Subscriptions & S2O",
+        q: "Q20: A subscription portfolio has $1,000,000 prior-year revenue, 88% renewal rate, 3% price increase, and $75,000 new/expansion. What is base-case revenue?",
+        opts: ["$981,400", "$906,400", "$1,030,000", "$955,000"],
+        ans: 0,
+        steps: [
+          "Step 1 — Renewed prior base: $1,000,000 × 0.88 = $880,000.",
+          "Step 2 — Apply 3% price increase: $880,000 × 1.03 = $906,400.",
+          "Step 3 — Add $75,000 new/expansion: $906,400 + $75,000 = $981,400."
+        ]
+      },
+      {
+        id: "p21", topic: "Subscriptions & S2O",
+        q: "Q21: Renewal rate drops from 92% to 87% on a $1,500,000 subscription base (before price changes). How much revenue is lost from the 5-percentage-point renewal drop?",
+        opts: ["$75,000", "$195,000", "$105,000", "$50,000"],
+        ans: 0,
+        steps: [
+          "Step 1 — Find the renewal rate drop: 92% − 87% = 5 percentage points (0.05).",
+          "Step 2 — Multiply base by 0.05: $1,500,000 × 0.05 = $75,000.",
+          "Step 3 — Even a 5-point renewal slip has a material dollar impact on recurring base."
+        ]
+      },
+      {
+        id: "p22", topic: "Subscriptions & S2O",
+        q: "Q22: Under a Subscribe to Open (S2O) model, a journal package needs $500,000 in library commitments to unlock open access. Current commitments are $440,000. What is the dollar shortfall and percentage of threshold achieved?",
+        opts: ["$60,000 shortfall; 88.0% achieved", "$60,000 shortfall; 113.6% achieved", "$40,000 shortfall; 92.0% achieved", "$50,000 shortfall; 90.0% achieved"],
+        ans: 0,
+        steps: [
+          "Step 1 — Shortfall: $500,000 − $440,000 = $60,000 below threshold.",
+          "Step 2 — Percentage achieved: $440,000 ÷ $500,000 = 0.88 = 88.0%.",
+          "Step 3 — Modeling downside scenarios around threshold risk helps leadership plan contingencies."
+        ]
+      },
+      {
+        id: "p23", topic: "Subscriptions & S2O",
+        q: "Q23: If 60% of annual subscriptions renew in Q1 and 40% renew in Q2, and total annual subscription billing is $900,000, how much is billed in Q1?",
+        opts: ["$360,000", "$540,000", "$450,000", "$225,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Identify Q1 share: 60% (0.60).",
+          "Step 2 — Multiply total billing by 0.60: $900,000 × 0.60 = $540,000.",
+          "Step 3 — Q2 billing is $900,000 × 0.40 = $360,000."
+        ]
+      },
+      {
+        id: "p24", topic: "Subscriptions & S2O",
+        q: "Q24: A platform returns 100% of net distributable surplus to participating nonprofit publishers, and a publisher's share is 8% of a $2,500,000 pool. What is the publisher's distribution?",
+        opts: ["$250,000", "$200,000", "$80,000", "$2,300,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Convert 8% to decimal: 0.08.",
+          "Step 2 — Multiply pool by 0.08: $2,500,000 × 0.08 = $200,000.",
+          "Step 3 — Always check distribution rules and timing in budgets."
+        ]
+      },
+      {
+        id: "p25", topic: "Publishing Books & Royalties",
+        q: "Q25: Gross book sales are $600,000 and estimated bookseller returns are 18%. What is net book revenue after returns?",
+        opts: ["$108,000", "$492,000", "$708,000", "$510,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Calculate returns allowance: $600,000 × 0.18 = $108,000.",
+          "Step 2 — Subtract returns from gross sales: $600,000 − $108,000 = $492,000.",
+          "Step 3 — Or directly: $600,000 × (1 − 0.18) = $492,000."
+        ]
+      },
+      {
+        id: "p26", topic: "Publishing Books & Royalties",
+        q: "Q26: A press publishes 150 new titles/year: 100 are standard monographs averaging $12,000 in pre-publication cost, and 50 are larger textbooks averaging $30,000. What is total annual pre-publication cost?",
+        opts: ["$2,700,000", "$1,200,000", "$1,500,000", "$6,300,000"],
+        ans: 0,
+        steps: [
+          "Step 1 — Standard monographs: 100 × $12,000 = $1,200,000.",
+          "Step 2 — Larger textbooks: 50 × $30,000 = $1,500,000.",
+          "Step 3 — Sum both cohorts: $1,200,000 + $1,500,000 = $2,700,000."
+        ]
+      },
+      {
+        id: "p27", topic: "Publishing Books & Royalties",
+        q: "Q27: Backlist revenue is $1,800,000 (down 3% from last year) and frontlist revenue is $700,000 (up 10% from last year). What is total current-year book revenue?",
+        opts: ["$2,500,000", "$2,516,000", "$2,446,000", "$2,570,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Current backlist: $1,800,000 × (1 − 0.03) = $1,746,000.",
+          "Step 2 — Current frontlist: $700,000 × (1 + 0.10) = $770,000.",
+          "Step 3 — Total book revenue: $1,746,000 + $770,000 = $2,516,000."
+        ]
+      },
+      {
+        id: "p28", topic: "Publishing Books & Royalties",
+        q: "Q28: Net book sales are $180,000 and the royalty rate is 10% ($18,000 earned royalties) against a $12,000 advance. How much additional royalty is payable above the advance?",
+        opts: ["$18,000", "$6,000", "$12,000", "$30,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Calculate earned royalties: $180,000 × 0.10 = $18,000.",
+          "Step 2 — Recoup the $12,000 advance first.",
+          "Step 3 — Payable above advance: $18,000 − $12,000 = $6,000."
+        ]
+      },
+      {
+        id: "p29", topic: "Publishing Books & Royalties",
+        q: "Q29: A print run of 2,000 copies costs $8,000 in fixed setup/pre-press plus $4.50 per copy in printing/binding. What is total manufacturing cost and average cost per copy?",
+        opts: ["$17,000 total; $8.50 per copy", "$9,000 total; $4.50 per copy", "$17,000 total; $4.50 per copy", "$12,500 total; $6.25 per copy"],
+        ans: 0,
+        steps: [
+          "Step 1 — Variable print cost: 2,000 × $4.50 = $9,000.",
+          "Step 2 — Total cost: $8,000 + $9,000 = $17,000.",
+          "Step 3 — Unit cost: $17,000 ÷ 2,000 = $8.50 per copy."
+        ]
+      },
+      {
+        id: "p30", topic: "Publishing Books & Royalties",
+        q: "Q30: If 400 books from that 2,000-copy run ($8.50/copy cost) remain unsold at year-end, what is the ending inventory value of those 400 copies (before any write-down)?",
+        opts: ["$1,800", "$3,400", "$13,600", "$4,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Identify unsold copies: 400 copies.",
+          "Step 2 — Multiply by unit cost ($8.50): 400 × $8.50 = $3,400.",
+          "Step 3 — Monitor slow-moving inventory for obsolescence/reserve needs."
+        ]
+      },
+      {
+        id: "p31", topic: "Fulfillment & Licensing",
+        q: "Q31: Hopkins Fulfillment Services (HFS) charges a $3.20 handling/pick-pack fee per order. If client orders grow from 125,000 to 140,000, what is the incremental fee revenue?",
+        opts: ["$400,000", "$48,000", "$448,000", "$15,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Incremental orders: 140,000 − 125,000 = 15,000 orders.",
+          "Step 2 — Multiply by $3.20/order: 15,000 × $3.20 = $48,000.",
+          "Step 3 — Volume-driven fulfillment revenue scales with client shipment activity."
+        ]
+      },
+      {
+        id: "p32", topic: "Fulfillment & Licensing",
+        q: "Q32: A fulfillment client accounts for $360,000 of $1,200,000 total fulfillment revenue. What is that client's revenue concentration percentage?",
+        opts: ["20%", "30%", "33.3%", "25%"],
+        ans: 1,
+        steps: [
+          "Step 1 — Divide client revenue by total fulfillment revenue: $360,000 ÷ $1,200,000.",
+          "Step 2 — Simplify: 36 ÷ 120 = 0.30 = 30%.",
+          "Step 3 — High concentration means losing one client creates meaningful forecast risk."
+        ]
+      },
+      {
+        id: "p33", topic: "Fulfillment & Licensing",
+        q: "Q33: An AI/rights licensing deal generates $240,000 in cumulative licensing revenue across 120 titles. What is the average cumulative revenue per title?",
+        opts: ["$2,000", "$200", "$12,000", "$500"],
+        ans: 0,
+        steps: [
+          "Step 1 — Divide total cumulative revenue by number of titles: $240,000 ÷ 120.",
+          "Step 2 — $240,000 ÷ 120 = $2,000 per title.",
+          "Step 3 — Modest per-title amounts can sum to meaningful cumulative revenue across a large catalog."
+        ]
+      },
+      {
+        id: "p34", topic: "Fulfillment & Licensing",
+        q: "Q34: Suppose licensing revenue has three scenarios: Downside $50,000 (25% weight), Base $150,000 (50% weight), Upside $300,000 (25% weight). What is the probability-weighted expected value?",
+        opts: ["$150,000", "$162,500", "$175,000", "$125,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Downside: $50,000 × 0.25 = $12,500.",
+          "Step 2 — Base: $150,000 × 0.50 = $75,000; Upside: $300,000 × 0.25 = $75,000.",
+          "Step 3 — Sum: $12,500 + $75,000 + $75,000 = $162,500."
+        ]
+      },
+      {
+        id: "p35", topic: "Fulfillment & Licensing",
+        q: "Q35: If a licensing contract pays $60,000 upfront for a 3-year term starting at the beginning of FY1, how much is recognized per year on a straight-line basis?",
+        opts: ["$60,000/yr", "$20,000/yr", "$15,000/yr", "$30,000/yr"],
+        ans: 1,
+        steps: [
+          "Step 1 — Divide total contract value by 3 years: $60,000 ÷ 3 = $20,000 per year.",
+          "Step 2 — Cash collected upfront ($60,000) differs from straight-line recognition ($20,000/yr).",
+          "Step 3 — Track both cash timing and recognition timing."
+        ]
+      },
+      {
+        id: "p36", topic: "Capital & Scenarios",
+        q: "Q36: A university capital budget of $10,000,000 is cut by 20%. What is the revised capital budget?",
+        opts: ["$2,000,000", "$8,000,000", "$9,800,000", "$12,000,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Calculate 20% reduction: $10,000,000 × 0.20 = $2,000,000.",
+          "Step 2 — Subtract from $10,000,000: $10,000,000 − $2,000,000 = $8,000,000.",
+          "Step 3 — Capital cuts require prioritizing essential maintenance vs. strategic projects."
+        ]
+      },
+      {
+        id: "p37", topic: "Capital & Scenarios",
+        q: "Q37: Historical actuals show capital projects spend 20% in Q1, 25% in Q2, 25% in Q3, and 30% in Q4. For a $1,000,000 project starting Q1, what is cumulative spend through Q3?",
+        opts: ["$300,000", "$700,000", "$450,000", "$1,000,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Sum Q1 + Q2 + Q3 percentages: 20% + 25% + 25% = 70%.",
+          "Step 2 — Multiply by $1,000,000: 0.70 × $1,000,000 = $700,000.",
+          "Step 3 — Comparing plans to historical spend curves tests reasonableness."
+        ]
+      },
+      {
+        id: "p38", topic: "Capital & Scenarios",
+        q: "Q38: A $500,000 capital equipment purchase has an estimated 5-year useful life and $0 salvage value (straight-line). What is the annual depreciation expense?",
+        opts: ["$500,000", "$100,000", "$50,000", "$125,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Depreciable base = $500,000 − $0 = $500,000.",
+          "Step 2 — Divide by 5 years: $500,000 ÷ 5 = $100,000/year.",
+          "Step 3 — Remember capital spend is cash/capital budget; depreciation hits operating/GAAP statements over useful life."
+        ]
+      },
+      {
+        id: "p39", topic: "Capital & Scenarios",
+        q: "Q39: A new warehouse automation asset costs $400,000 and adds $35,000/year in annual software/maintenance operating costs. What is the 3-year total cost of ownership (capital + 3 years of operating maintenance)?",
+        opts: ["$435,000", "$505,000", "$105,000", "$470,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Calculate 3 years of operating maintenance: 3 × $35,000 = $105,000.",
+          "Step 2 — Add initial capital cost: $400,000 + $105,000 = $505,000.",
+          "Step 3 — Always check downstream operating impact when reviewing capital requests."
+        ]
+      },
+      {
+        id: "p40", topic: "Capital & Scenarios",
+        q: "Q40: If a project was budgeted at $800,000 in Year 1 but historically only 60% of similar projects spend in Year 1 (with 40% slipping to Year 2), how much shifts to Year 2?",
+        opts: ["$480,000", "$320,000", "$800,000", "$160,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Year-1 expected spend: $800,000 × 0.60 = $480,000.",
+          "Step 2 — Slippage to Year 2: $800,000 − $480,000 = $320,000 (or $800,000 × 0.40).",
+          "Step 3 — Adjusting for historical timing prevents over-committing Year-1 funds."
+        ]
+      },
+      {
+        id: "p41", topic: "Accounting & Cash",
+        q: "Q41: A 12-month journal subscription of $120,000 is billed and collected in full on October 1 (Month 1 of the fiscal year). How much revenue is recognized in Q1 (Oct–Dec, 3 months) and how much remains unearned/deferred at Dec 31?",
+        opts: ["$30,000 recognized; $90,000 deferred", "$120,000 recognized; $0 deferred", "$40,000 recognized; $80,000 deferred", "$60,000 recognized; $60,000 deferred"],
+        ans: 0,
+        steps: [
+          "Step 1 — Monthly recognition rate: $120,000 ÷ 12 = $10,000/month.",
+          "Step 2 — Q1 (3 months) recognized: 3 × $10,000 = $30,000.",
+          "Step 3 — Remaining 9 months deferred: $120,000 − $30,000 = $90,000."
+        ]
+      },
+      {
+        id: "p42", topic: "Accounting & Cash",
+        q: "Q42: On a cash basis, you collected $500,000 in subscriptions, of which $150,000 was for next fiscal year. Under accrual/deferred revenue rules, how much belongs to the current fiscal year (assuming all prior-year deferred revenue was recognized this year)?",
+        opts: ["$500,000", "$350,000", "$150,000", "$650,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Subtract cash collected for next fiscal year ($150,000) from current collections ($500,000).",
+          "Step 2 — $500,000 − $150,000 = $350,000 earned in the current period.",
+          "Step 3 — Reconciling cash vs. accrual/deferred revenue avoids overstating current-year revenue."
+        ]
+      },
+      {
+        id: "p43", topic: "Accounting & Cash",
+        q: "Q43: A book sells for $40 net price with $16 variable cost per book. Fixed costs for the title/line are $120,000. What is the contribution margin per book and break-even units?",
+        opts: ["$24 contribution/book; 5,000 books to break even", "$16 contribution/book; 7,500 books to break even", "$24 contribution/book; 3,000 books to break even", "$40 contribution/book; 3,000 books to break even"],
+        ans: 0,
+        steps: [
+          "Step 1 — Contribution margin per unit: $40 − $16 = $24.",
+          "Step 2 — Break-even units = Fixed Costs ÷ Contribution per Unit: $120,000 ÷ $24.",
+          "Step 3 — $120,000 ÷ $24 = 5,000 books."
+        ]
+      },
+      {
+        id: "p44", topic: "Accounting & Cash",
+        q: "Q44: If contribution margin ratio is 40% and fixed costs are $200,000, what revenue is needed to break even?",
+        opts: ["$80,000", "$500,000", "$280,000", "$400,000"],
+        ans: 1,
+        steps: [
+          "Step 1 — Break-even revenue = Fixed Costs ÷ Contribution Margin Ratio.",
+          "Step 2 — Divide $200,000 by 0.40: $200,000 ÷ 0.40 = $500,000.",
+          "Step 3 — Check: 40% of $500,000 = $200,000 contribution, covering the $200,000 fixed cost."
+        ]
+      },
+      {
+        id: "p45", topic: "Accounting & Cash",
+        q: "Q45: Operating revenue is $1,600,000 and operating expenses are $1,420,000. What is net operating margin ($ and %)?",
+        opts: ["+$180,000 (11.25% operating margin)", "+$180,000 (12.68% operating margin)", "−$180,000 (−11.25% operating margin)", "+$280,000 (17.50% operating margin)"],
+        ans: 0,
+        steps: [
+          "Step 1 — Net operating income: $1,600,000 − $1,420,000 = +$180,000.",
+          "Step 2 — Operating margin % = Operating Income ÷ Revenue: $180,000 ÷ $1,600,000.",
+          "Step 3 — $180,000 ÷ $1,600,000 = 0.1125 = 11.25%."
+        ]
+      },
+      {
+        id: "p46", topic: "Erik Rapid Interview Math",
+        q: "Q46 (Erik Rapid Q): 'Quickly—if a $600,000 budget is 65% spent after 9 months of a 12-month year, how much is left and how does burn compare to straight-line (75%)?'",
+        opts: ["$210,000 left; burning slower than straight-line (65% vs. 75%)", "$390,000 left; burning faster than straight-line", "$210,000 left; burning faster than straight-line", "$150,000 left; right on pace"],
+        ans: 0,
+        steps: [
+          "Step 1 — Remaining budget: $600,000 × (1 − 0.65) = $600,000 × 0.35 = $210,000.",
+          "Step 2 — Straight-line benchmark at 9/12 months is 75% ($450,000).",
+          "Step 3 — At 65% ($390,000), spend is 10 percentage points ($60,000) below straight-line—check if timing or under-spend."
+        ]
+      },
+      {
+        id: "p47", topic: "Erik Rapid Interview Math",
+        q: "Q47 (Erik Rapid Q): 'Suppose you cut a $900,000 cost line by 8%, then add $32,000 for a critical system license. What is the net change?'",
+        opts: ["−$40,000 net reduction", "−$72,000 net reduction", "+$40,000 net increase", "−$104,000 net reduction"],
+        ans: 0,
+        steps: [
+          "Step 1 — Calculate 8% cut: $900,000 × 0.08 = −$72,000.",
+          "Step 2 — Add new license cost: −$72,000 + $32,000 = −$40,000.",
+          "Step 3 — Net effect is a $40,000 reduction (new cost is $860,000)."
+        ]
+      },
+      {
+        id: "p48", topic: "Erik Rapid Interview Math",
+        q: "Q48 (Erik Rapid Q): 'A journal has 1,000 institutional subscribers paying $500 each. If 10% don't renew and remaining renew at $525, what happens to total revenue?'",
+        opts: ["Rises from $500,000 to $472,500 (−$27,500)", "Stays flat at $500,000", "Rises from $500,000 to $525,000 (+$25,000)", "Drops to $450,000 (−$50,000)"],
+        ans: 0,
+        steps: [
+          "Step 1 — Prior revenue: 1,000 × $500 = $500,000.",
+          "Step 2 — Renewing subscribers: 1,000 × (1 − 0.10) = 900 subscribers.",
+          "Step 3 — New revenue: 900 × $525 = $472,500 (a net drop of −$27,500 because churn outweighed price increase)."
+        ]
+      },
+      {
+        id: "p49", topic: "Erik Rapid Interview Math",
+        q: "Q49 (Erik Rapid Q): 'If two divisions have budgets of $1,200,000 and $800,000, and combined actual spend is $1,940,000, what is the combined dollar variance and % variance?'",
+        opts: ["+$60,000 favorable (+3.0%)", "−$60,000 unfavorable (−3.0%)", "+$60,000 favorable (+5.0%)", "+$40,000 favorable (+2.0%)"],
+        ans: 0,
+        steps: [
+          "Step 1 — Combined budget: $1,200,000 + $800,000 = $2,000,000.",
+          "Step 2 — Expense variance: $2,000,000 − $1,940,000 = +$60,000 favorable (under budget).",
+          "Step 3 — Percentage: $60,000 ÷ $2,000,000 = 0.03 = +3.0%."
+        ]
+      },
+      {
+        id: "p50", topic: "Erik Rapid Interview Math",
+        q: "Q50 (Erik Rapid Q): 'A $240,000 grant/fund must be spent evenly over 8 remaining months. What is the monthly run-rate cap?'",
+        opts: ["$20,000/month", "$30,000/month", "$24,000/month", "$40,000/month"],
+        ans: 1,
+        steps: [
+          "Step 1 — Divide remaining funds by remaining months: $240,000 ÷ 8.",
+          "Step 2 — $240,000 ÷ 8 = $30,000 per month.",
+          "Step 3 — Tracking monthly burn against $30,000 prevents both overspending and unspent closeout balances."
+        ]
       }
+    ];
+
+    const WEAKNESS_DRILL_BANK = {
+      "Budget Cycle & Governance": [
+        {
+          q: "Reinforcement (Budget Cycle): Budget drafts are due February 20, and final approval is April 10 (non-leap year). How many days are in that review/approval window?",
+          opts: ["49 days", "45 days", "52 days", "39 days"],
+          ans: 0,
+          steps: [
+            "Step 1 — Remaining days in February (28-day year): 28 − 20 = 8 days.",
+            "Step 2 — Add March (31 days) + April 1–10 (10 days): 8 + 31 + 10 = 49 days (7 weeks).",
+            "Step 3 — Work backward from April 10 to set internal review gates."
+          ]
+        },
+        {
+          q: "Reinforcement (Budget Cycle): A $1,500,000 operating budget has a 6% admin target cut on controllable spend ($1,000,000). What is the dollar cut?",
+          opts: ["$90,000", "$60,000", "$150,000", "$40,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Use the controllable base of $1,000,000 (not the $1.5M total).",
+            "Step 2 — Multiply by 6%: $1,000,000 × 0.06 = $60,000.",
+            "Step 3 — Target controllable lines first before touching fixed commitments."
+          ]
+        }
+      ],
+      "Operating & Personnel": [
+        {
+          q: "Reinforcement (Personnel): Two positions at $84,000 each have a 25% fringe rate and start 4 months into the year (8 months active). What is the 8-month total personnel cost for both?",
+          opts: ["$140,000", "$168,000", "$112,000", "$210,000"],
+          ans: 0,
+          steps: [
+            "Step 1 — Combined annualized salary: 2 × $84,000 = $168,000.",
+            "Step 2 — Prorate for 8 of 12 months: $168,000 × (8 ÷ 12) = $112,000 salary.",
+            "Step 3 — Add 25% fringe: $112,000 × 1.25 = $140,000."
+          ]
+        },
+        {
+          q: "Reinforcement (Personnel): A grant has $400,000 MTDC and a 15% indirect rate. What is total grant funding (direct + indirect)?",
+          opts: ["$60,000", "$460,000", "$415,000", "$340,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Indirect cost = $400,000 × 0.15 = $60,000.",
+            "Step 2 — Total grant funding = Direct ($400,000) + Indirect ($60,000) = $460,000.",
+            "Step 3 — Always check whether a sponsor cap applies to direct or total award."
+          ]
+        }
+      ],
+      "Variance & Bridge": [
+        {
+          q: "Reinforcement (Variance): Budget is $750,000 and actual is $712,500. What is the variance in dollars and %?",
+          opts: ["$37,500 favorable (5.0% under budget)", "−$37,500 unfavorable (−5.0%)", "$37,500 unfavorable (+5.3%)", "$25,000 favorable (3.3%)"],
+          ans: 0,
+          steps: [
+            "Step 1 — Dollar variance: $750,000 − $712,500 = $37,500 under budget.",
+            "Step 2 — Percentage: $37,500 ÷ $750,000 = 0.05 = 5.0%.",
+            "Step 3 — Verify whether it is timing or permanent before celebrating savings."
+          ]
+        },
+        {
+          q: "Reinforcement (Variance): Total variance is +$90,000 favorable. If $65,000 is a timing delay into next quarter, what is the true permanent variance?",
+          opts: ["+$90,000", "+$25,000", "+$65,000", "−$25,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Subtract timing ($65,000) from total variance ($90,000).",
+            "Step 2 — $90,000 − $65,000 = +$25,000 permanent variance.",
+            "Step 3 — Re-forecast the $65,000 into the next period."
+          ]
+        }
+      ],
+      "Subscriptions & S2O": [
+        {
+          q: "Reinforcement (Subscriptions): Prior-year subscription base is $600,000, renewal rate is 95%, price increase is 4%, and new sales are $40,000. What is projected revenue?",
+          opts: ["$632,800", "$592,800", "$624,000", "$664,000"],
+          ans: 0,
+          steps: [
+            "Step 1 — Renewing base: $600,000 × 0.95 = $570,000.",
+            "Step 2 — Apply 4% price increase: $570,000 × 1.04 = $592,800.",
+            "Step 3 — Add $40,000 new sales: $592,800 + $40,000 = $632,800."
+          ]
+        },
+        {
+          q: "Reinforcement (S2O): An S2O threshold requires $300,000 and current commitments are $255,000. How much more is needed to hit the threshold?",
+          opts: ["$45,000 (15% gap)", "$55,000 (18.3% gap)", "$25,000 (8.3% gap)", "$45,000 (17.6% gap)"],
+          ans: 0,
+          steps: [
+            "Step 1 — Dollar gap: $300,000 − $255,000 = $45,000.",
+            "Step 2 — Gap as % of threshold: $45,000 ÷ $300,000 = 0.15 = 15%.",
+            "Step 3 — Model what happens if commitments stop at $255,000."
+          ]
+        }
+      ],
+      "Publishing Books & Royalties": [
+        {
+          q: "Reinforcement (Publishing): Gross sales are $450,000 and returns are 15%. What is net revenue after returns?",
+          opts: ["$382,500", "$67,500", "$517,500", "$405,000"],
+          ans: 0,
+          steps: [
+            "Step 1 — Return allowance: $450,000 × 0.15 = $67,500.",
+            "Step 2 — Net revenue: $450,000 − $67,500 = $382,500.",
+            "Step 3 — Reserve for returns prevents revenue overstatement."
+          ]
+        },
+        {
+          q: "Reinforcement (Publishing): A title earns $24,000 in royalties against a $30,000 advance. What is the unearned advance balance remaining?",
+          opts: ["$24,000", "$6,000", "$30,000", "$54,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Subtract earned royalties from the advance: $30,000 − $24,000 = $6,000.",
+            "Step 2 — The remaining $6,000 is an unearned advance to be recouped from future sales.",
+            "Step 3 — Review unearned advances for potential write-downs."
+          ]
+        }
+      ],
+      "Fulfillment & Licensing": [
+        {
+          q: "Reinforcement (Licensing): A 3-year licensing agreement pays $90,000 upfront. What is the annual straight-line recognition amount?",
+          opts: ["$90,000", "$30,000", "$45,000", "$15,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Divide total value by contract term: $90,000 ÷ 3 years = $30,000/year.",
+            "Step 2 — Upfront cash differs from earned/recurring recognition.",
+            "Step 3 — Track the remaining deferred revenue balance over the term."
+          ]
+        },
+        {
+          q: "Reinforcement (Licensing): Expected licensing revenue is Downside $30,000 (20%), Base $80,000 (60%), Upside $150,000 (20%). What is the probability-weighted expected value?",
+          opts: ["$80,000", "$86,000", "$84,000", "$75,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Downside: $30,000 × 0.20 = $6,000.",
+            "Step 2 — Base: $80,000 × 0.60 = $48,000; Upside: $150,000 × 0.20 = $30,000.",
+            "Step 3 — Sum: $6,000 + $48,000 + $30,000 = $84,000."
+          ]
+        }
+      ],
+      "Capital & Scenarios": [
+        {
+          q: "Reinforcement (Capital): A $2,000,000 capital budget is reduced by 15%. What is the revised budget?",
+          opts: ["$1,700,000", "$1,850,000", "$300,000", "$1,950,000"],
+          ans: 0,
+          steps: [
+            "Step 1 — Calculate the reduction: $2,000,000 × 0.15 = $300,000.",
+            "Step 2 — Subtract from the original budget: $2,000,000 − $300,000 = $1,700,000.",
+            "Step 3 — Capital reductions require adjusting project timing and scope."
+          ]
+        },
+        {
+          q: "Reinforcement (Capital): A project expects 20% spend in Q1, 30% in Q2, 30% in Q3, and 20% in Q4. If the total budget is $500,000, what is the Q3 spend?",
+          opts: ["$100,000", "$150,000", "$200,000", "$50,000"],
+          ans: 1,
+          steps: [
+            "Step 1 — Identify Q3 percentage: 30%.",
+            "Step 2 — Multiply by total budget: $500,000 × 0.30 = $150,000.",
+            "Step 3 — Use historical timing curves to test plan reasonableness."
+          ]
+        }
+      ],
+      "Accounting & Cash": [
+        {
+          q: "Reinforcement (Cash): Operating revenue is $800,000 and operating expenses are $720,000. What is the operating margin percentage?",
+          opts: ["10%", "8%", "12%", "15%"],
+          ans: 0,
+          steps: [
+            "Step 1 — Net operating income: $800,000 − $720,000 = $80,000.",
+            "Step 2 — Margin % = $80,000 ÷ $800,000 = 0.10 = 10%.",
+            "Step 3 — Compare margin against targets and prior years."
+          ]
+        },
+        {
+          q: "Reinforcement (Cash): You collect $150,000 in advance for next year's subscriptions. How should this be reported on the current-year financial statements?",
+          opts: ["As revenue", "As deferred revenue (liability)", "As an expense", "As an asset"],
+          ans: 1,
+          steps: [
+            "Step 1 — Recognize that cash has been collected for services not yet provided.",
+            "Step 2 — Record as a deferred revenue liability.",
+            "Step 3 — Recognize as revenue when the service period occurs."
+          ]
+        }
+      ],
+      "Erik Rapid Interview Math": [
+        {
+          q: "Reinforcement (Rapid Math): If a $500,000 budget is 50% spent after 6 months, is it on pace?",
+          opts: ["Yes, straight-line is 50%", "No, it is overspending", "No, it is underspending", "Cannot be determined"],
+          ans: 0,
+          steps: [
+            "Step 1 — Straight-line benchmark at 6/12 months is 50%.",
+            "Step 2 — Actual is 50%.",
+            "Step 3 — Spending is on pace with a straight-line burn rate."
+          ]
+        },
+        {
+          q: "Reinforcement (Rapid Math): A cost line of $200,000 is cut by 5%. What is the new cost line?",
+          opts: ["$190,000", "$195,000", "$10,000", "$185,000"],
+          ans: 0,
+          steps: [
+            "Step 1 — Calculate the cut: $200,000 × 0.05 = $10,000.",
+            "Step 2 — Subtract the cut: $200,000 − $10,000 = $190,000.",
+            "Step 3 — Or multiply by 0.95: $200,000 × 0.95 = $190,000."
+          ]
+        }
+      ]
     };
-
-function nav(){$('nav').innerHTML=['Practice','Study','Lifecycle','Formulas','Scores','Gap & Reality Check'].map(t=>'<button class="'+(t==tab?'on':'')+'" onclick="go(\''+t+'\')">'+t+'</button>').join('')}
-function go(t){tab=t;nav();({Practice:vP,Study:vT,Lifecycle:vL,Formulas:vF,Scores:vS,'Gap & Reality Check':vG})[t]()}
-function pick(){const p=Q.filter(x=>mode=='m'||x.t==mode);cur=p[Math.floor(Math.random()*p.length)]}
-
-function vP(){if(!cur)pick();
- $('v').innerHTML='<div class="card"><select onchange="mode=this.value;pick();vP()"><option value="b"'+(mode=='b'?' selected':'')+'>STAR behavioral</option><option value="k"'+(mode=='k'?' selected':'')+'>Technical</option><option value="m"'+(mode=='m'?' selected':'')+'>Mixed</option></select><h2>'+cur.q+'</h2><textarea id="a" placeholder="Type your answer..."></textarea><br><button class="b" onclick="grade()">Grade my answer</button><button class="b" onclick="pick();vP()">New question</button></div><div id="res"></div>'}
-
-function grade(){const t=$('a').value;if(t.trim().split(/\s+/).length<15){alert('Write a fuller answer first.');return}
- const r=cur.t=='b'?gS(t):gK(t,cur),c=r.score>=80?'g':r.score>=60?'o':'r';
- $('res').innerHTML='<div class="card"><div class="big '+c+'">'+r.score+'%</div>'+r.parts.map(p=>'<div>'+p[0]+': '+p[1]+'/'+p[2]+'<div class="bar"><i style="width:'+(p[1]/p[2]*100)+'%"></i></div></div>').join('')+'<h2>How to improve</h2>'+(r.f.length?'<ul>'+r.f.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>Strong. Rehearse aloud to 60-90 seconds.</p>')+'<h2>Suggested answer to study</h2><div class="m">'+cur.m+'</div><small>Replace every [bracket] with your real facts. Never claim what is not true. This grader checks keywords and structure only.</small></div>';
- const h=ld();h.push({d:new Date().toLocaleDateString(),q:cur.q.slice(0,60),s:r.score});sv(h)}
-
-function vT(){$('v').innerHTML='<div class="card"><h2>90-second pitch (study this first)</h2><div class="m">'+PITCH+'</div></div>'+Q.map(x=>'<div class="card"><b>'+x.q+'</b><div class="m">'+x.m+'</div></div>').join('')}
-
-function vL(){$('v').innerHTML='<p><small>General higher-ed pattern; confirm JHU specifics with Erik.</small></p>'+LIFE.map(x=>'<div class="card life-card"><div class="life-title">'+x.stage+'</div><div class="life-context">'+x.desc+'</div><div class="life-spoken">'+x.spoken+'</div></div>').join('')}
-
-function vF() {
-  mathQ = MathEngine.generate();
-  let html = '<div class="card">';
-  html += '<h2>Budget Math Drill</h2>';
-  html += '<p class="subtitle" style="color:#555; margin-bottom:15px;">Calculate the answer on your own, then select the correct choice below.</p>';
-  html += `<div style="background:#f8fafc; padding:15px; border-radius:8px; border-left:4px solid #002d72; margin-bottom:20px; font-size:15px; line-height:1.5;">${mathQ.q}</div>`;
-  mathQ.opts.forEach((opt, idx) => {
-    html += `<button class="quiz-option" id="opt-${idx}" onclick="answerMath(${idx})">${opt}</button>`;
-  });
-  html += '<div id="math-feedback"></div>';
-  html += `<button class="b" style="margin-top:15px;" onclick="vF()">Generate New Problem</button>`;
-  html += '</div>';
-  $('v').innerHTML = html;
-}
-
-function answerMath(selectedIdx) {
-  const selectedText = mathQ.opts[selectedIdx];
-  const isCorrect = selectedText === mathQ.ans;
-  mathQ.opts.forEach((opt, idx) => {
-    const btn = document.getElementById('opt-' + idx);
-    btn.disabled = true;
-    if (opt === mathQ.ans) btn.classList.add('correct');
-    if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
-  });
-  const fb = document.getElementById('math-feedback');
-  if (isCorrect) {
-    fb.innerHTML = `<div class="quiz-feedback feedback-correct"><strong>Correct!</strong><br><br>${mathQ.exp}</div>`;
-  } else {
-    fb.innerHTML = `<div class="quiz-feedback feedback-wrong"><strong>Not quite.</strong> The correct answer is <strong>${mathQ.ans}</strong>.<br><br>${mathQ.exp}</div>`;
-  }
-}
-
-function vS(){const h=ld(),avg=h.length?Math.round(h.reduce((s,x)=>s+x.s,0)/h.length):0;
- $('v').innerHTML='<div class="card"><div class="big">'+avg+'%</div><small>Average over '+h.length+' answers</small><br><button class="b" onclick="sv([]);vS()">Reset scores</button></div><div class="card"><h2>Recent</h2>'+(h.slice().reverse().slice(0,15).map(x=>'<div>'+x.d+' | <b>'+x.s+'%</b> | '+x.q+'</div>').join('')||'No answers yet.')+'</div>'}
-
-function vG() {
-    $('v').innerHTML = `
-    <div class="card">
-        <h2>What This Tool Does NOT Do (And Why It Matters)</h2>
-        <div class="warn"><strong>1. It cannot hear you speak.</strong><br>The score is based on typed text. It checks keywords and structure, not pacing or confidence. Use your phone or the Timer tab to record yourself.</div>
-        <div class="warn"><strong>2. The keyword grader can be gamed.</strong><br>If you write verbs without real content, the Action score will spike. It's a rough heuristic, not a judge of quality.</div>
-        <div class="warn"><strong>3. It does not cover the Press's specific business lines.</strong><br>There is no tab for frontlist/backlist economics, Subscribe to Open thresholds, BioOne integration, or the leadership transition. You must study the separate "Master Prep Guide" for those.</div>
-        <div class="warn"><strong>4. It does not include Erik Smist's background.</strong><br>There is nothing here about his CPA background, his Baltimore Sun tenure, or his "mission and margin" philosophy. Memorize his intel separately.</div>
-    </div>
-    <div class="card">
-        <h2>What This Tool IS Good For</h2>
-        <ul>
-            <li><strong>Repetition:</strong> Write an answer, grade it, fill in the brackets, say it aloud.</li>
-            <li><strong>Structure:</strong> It forces you to include Situation, Task, Action, Result, and Numbers.</li>
-            <li><strong>Math Practice:</strong> The Formulas tab lets you practice the calculations a CPA might ask you to do verbally.</li>
-            <li><strong>Lifecycle Review:</strong> The Lifecycle tab helps you understand the 7 stages of a university budget.</li>
-        </ul>
-    </div>
-    `;
-}
-
-nav();go('Practice');
-     // Add Google Login Button to the screen
-    const loginBtn = document.createElement('button');
-    loginBtn.textContent = "Sign in with Google to Sync Scores";
-    loginBtn.className = "b";
-    loginBtn.style = "position:fixed; bottom:20px; right:20px; z-index:1000; box-shadow: 0 4px 6px rgba(0,0,0,0.3);";
-    document.body.appendChild(loginBtn);
-
-    loginBtn.onclick = async () => {
-      const provider = new GoogleAuthProvider();
-      try {
-        const result = await signInWithPopup(auth, provider);
-        window.currentUser = result.user;
-        loginBtn.textContent = "Synced as: " + result.user.displayName;
-        loginBtn.style.background = "#1a7f37"; // Green
-      } catch (error) {
-        alert("Login failed: " + error.message);
-      }
-    };
-
-    // Check if user is already logged in on page load
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        window.currentUser = user;
-        loginBtn.textContent = "Synced as: " + user.displayName;
-        loginBtn.style.background = "#1a7f37";
-        
-        // Fetch history from cloud and update the app
-        try {
-          const docRef = doc(db, "users", user.uid);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists() && docSnap.data().history) {
-             // Overwrite local history with cloud history
-             const cloudHistory = docSnap.data().history;
-             localStorage.setItem('h', JSON.stringify(cloudHistory));
-             if (tab === 'Scores') vS(); // Refresh screen if on Scores tab
-          }
-        } catch(e) { console.log("No cloud data yet"); }
-      }
-    });
-</script></body></html>
+  </script>
+</body>
+</html>
