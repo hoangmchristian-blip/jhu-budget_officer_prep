@@ -1,1 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JHU Press Budget Officer Studio</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #FAF9F6; padding: 20px; max-width: 800px; margin: 0 auto; color: #1E293B; }
+    .header { background: #002D72; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 20px; }
+    .tab { padding: 10px 15px; background: #ddd; cursor: pointer; border-radius: 5px; font-weight: bold; }
+    .tab.active { background: #002D72; color: white; }
+    .view { display: none; background: white; padding: 20px; border-radius: 8px; border: 1px solid #ccc; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2 style="margin: 0;">JHU Press Budget Officer Studio</h2>
+    <p style="margin: 5px 0 0 0;">STAR Ready: <span id="star-count">0</span>/7</p>
+  </div>
 
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('tab1', this)">Tab 1</div>
+    <div class="tab" onclick="switchTab('tab2', this)">Tab 2</div>
+  </div>
+
+  <div id="tab1" class="view active">
+    <h3>Tab 1 is working</h3>
+    <button onclick="updateStar()">Click to update STAR count</button>
+  </div>
+  
+  <div id="tab2" class="view">
+    <h3>Tab 2 is working</h3>
+    <p>The JavaScript is loading successfully.</p>
+  </div>
+
+  <script>
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function updateStar() {
+      document.getElementById('star-count').innerText = "1";
+    }
+  </script>
+</body>
+</html>
